@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>装甲乙女コレクション</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+    background: linear-gradient(#ffeef6, #fff6e5 55%, #e8f6ff); color: #5b4a52; min-height: 100vh; }
+  #app { max-width: 480px; margin: 0 auto; padding: 8px; }
+  h1 { font-size: 22px; margin: 6px 0 8px; text-align: center; letter-spacing: 2px; color: #e2608f;
+    text-shadow: 2px 2px 0 #fff, -1px -1px 0 #fff; }
+  .bar { display: flex; justify-content: space-between; align-items: center; background: #fff;
+    border: 2px solid #ffd3e4; border-radius: 999px; padding: 6px 14px; margin-bottom: 8px; font-size: 15px;
+    box-shadow: 0 2px 0 #ffd3e4; }
+  .panel { background: rgba(255,255,255,0.92); border: 2px solid #ffe0ec; border-radius: 18px;
+    padding: 10px 12px; margin-bottom: 10px; box-shadow: 0 3px 0 #ffe0ec; }
+  .panel h2 { font-size: 15px; margin: 2px 0 6px; color: #d14f82; }
+  button { font-size: 15px; font-family: inherit; font-weight: bold; padding: 9px 14px; border: none;
+    border-radius: 999px; background: linear-gradient(#ffb7d1, #ff8fb8); color: #fff; cursor: pointer;
+    box-shadow: 0 3px 0 #e2608f; text-shadow: 0 1px 1px rgba(0,0,0,0.15); }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #e2608f; background: #ff8fb8; }
+  button:disabled { background: #ddd; color: #999; box-shadow: 0 3px 0 #bbb; }
+  button.big { width: 100%; padding: 15px; font-size: 19px; background: linear-gradient(#ffb347, #ff8a5c);
+    box-shadow: 0 4px 0 #e26a3c; }
+  button.big:active { box-shadow: 0 1px 0 #e26a3c; }
+  button.sel { background: linear-gradient(#8fd8ff, #5cb8f0); box-shadow: 0 3px 0 #3c8fc4; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .card { background: #fff7fa; border: 2px solid #ffe0ec; border-radius: 14px; padding: 6px 8px;
+    font-size: 13px; flex: 1 1 30%; min-width: 130px; }
+  .card .nm { font-weight: bold; font-size: 14px; }
+  .rar-C { color: #9a9a9a; } .rar-B { color: #4fae4f; } .rar-A { color: #3c8fc4; }
+  .rar-S { color: #9b59c9; } .rar-SS { color: #e89b1c; } .rar-SSS { color: #f04a6a; }
+  .small { font-size: 12px; color: #9a7f8c; }
+  #cv { width: 100%; display: block; background: #a8d88a; border: 3px solid #fff; border-radius: 18px;
+    touch-action: none; box-shadow: 0 3px 0 #ffd3e4; }
+  #log { background: #fff; border: 2px solid #ffe0ec; border-radius: 14px; padding: 6px 10px;
+    font-size: 13px; min-height: 76px; margin-top: 6px; line-height: 1.5; }
+  #result { text-align: center; font-size: 17px; padding: 10px; }
+  #app { padding-bottom: 84px; }
+  #bottomNav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex;
+    background: rgba(255,255,255,0.96); border-top: 2px solid #ffd3e4; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  #bottomNav button { flex: 1; background: none; box-shadow: none; color: #9a7f8c; font-size: 12px;
+    padding: 4px 0; border-radius: 12px; text-shadow: none; }
+  #bottomNav button .ic { display: block; font-size: 22px; }
+  #bottomNav button:active { transform: none; background: #ffeef6; }
+  #homeBanner { position: relative; border-radius: 18px; overflow: hidden; margin-bottom: 10px;
+    border: 2px solid #ffd3e4; box-shadow: 0 3px 0 #ffd3e4; }
+  #homeBanner img { width: 100%; height: 300px; object-fit: cover; object-position: 50% 0%; display: block; }
+  #homeBanner .catch { position: absolute; left: 10px; bottom: 8px; background: rgba(255,255,255,0.9);
+    color: #d14f82; font-weight: bold; border-radius: 999px; padding: 4px 14px; font-size: 13px; }
+  .mission { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 7px 2px; border-bottom: 1px dashed #ffd3e4; font-size: 14px; }
+  .mission:last-child { border-bottom: none; }
+  .mission button { padding: 6px 14px; font-size: 13px; }
+  .badge { display: inline-block; background: #f04a6a; color: #fff; border-radius: 999px;
+    font-size: 11px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+
+  #gachaOverlay { position: fixed; inset: 0; background: rgba(35,18,32,0.97); display: none;
+    flex-direction: column; align-items: center; justify-content: center; z-index: 50; }
+  #gachaStage { position: relative; width: min(96vw, 440px); height: min(86vh, 660px); display: flex;
+    flex-direction: column; align-items: center; justify-content: center; }
+  #gachaGlow { position: absolute; z-index: 0; width: 420px; height: 420px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,200,200,0.55) 0%, rgba(200,200,200,0) 70%);
+    transition: background 0.3s; }
+  #gachaRays { position: absolute; z-index: 0; width: 460px; height: 460px; border-radius: 50%; display: none;
+    background: repeating-conic-gradient(rgba(255,210,90,0.20) 0deg 10deg, rgba(255,210,90,0) 10deg 24deg);
+    animation: spin 6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes shakeAnim { 0%,100% { transform: translateX(0) rotate(0); }
+    20% { transform: translateX(-7px) rotate(-3deg); } 40% { transform: translateX(7px) rotate(3deg); }
+    60% { transform: translateX(-5px) rotate(-2deg); } 80% { transform: translateX(5px) rotate(2deg); } }
+  @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; }
+    60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes stageShake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-6px,3px); }
+    50% { transform: translate(6px,-3px); } 75% { transform: translate(-4px,-2px); } }
+  #gachaCapsule { position: relative; z-index: 1; font-size: 190px; line-height: 1; filter: brightness(0.15); }
+  #gachaCapsule.shaking { animation: shakeAnim 0.45s ease-in-out infinite; }
+  #gachaReveal { position: relative; z-index: 1; display: none; flex-direction: column; align-items: center; animation: popIn 0.45s ease-out; }
+  #gachaRarity { font-size: 54px; font-weight: bold; text-shadow: 0 0 18px currentColor; }
+  #gachaName { font-size: 26px; font-weight: bold; margin-top: 2px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
+  #gachaNote { font-size: 15px; color: #ffe27a; margin-top: 4px; min-height: 20px; }
+  #gachaHint { color: #cfd8bc; font-size: 14px; margin-top: 14px; min-height: 20px; }
+  .particle { position: absolute; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; }
+  select { font-size: 14px; padding: 4px; border-radius: 6px; max-width: 100%; }
+</style>
+</head>
+<body>
+<div id="titleVideoWrap" style="position:fixed;inset:0;background:#ffeef6;z-index:70;display:flex;align-items:center;justify-content:center;transition:opacity 0.8s">
+  <video id="titleVideo" src="video/title.mp4" muted playsinline preload="auto" poster="image/title-poster.png" style="width:100%;height:100%;object-fit:cover"></video>
+  <div style="position:absolute;right:14px;bottom:16px;background:rgba(255,255,255,0.85);color:#d14f82;font-weight:bold;border-radius:999px;padding:6px 16px;font-size:14px">タップでスキップ ▶</div>
+</div>
+<div id="startScreen" style="position:fixed;inset:0;z-index:60;background:#ffeef6 url('image/title-bg.png') center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:16px 16px 28px;text-align:center">
+  <div id="startInfo" style="margin-bottom:8px;background:rgba(255,255,255,0.88);color:#d14f82;font-weight:bold;border-radius:999px;padding:5px 16px;font-size:13px"></div>
+  <button id="startContinue" class="big" style="max-width:320px;margin-bottom:8px">▶ つづきから</button>
+  <button id="startNew" style="max-width:320px;width:100%;padding:12px;margin-bottom:8px">🌱 はじめから</button>
+  <button id="startGift" style="max-width:320px;width:100%;padding:12px;margin-bottom:8px">🎁 毎日のプレゼント（💎3個）</button>
+  <button id="startHow" style="max-width:320px;width:100%;padding:12px">📖 遊び方</button>
+  <div id="startHowText" style="display:none;max-width:360px;text-align:left;margin-top:10px;line-height:1.7;background:rgba(255,255,255,0.94);border:2px solid #ffe0ec;border-radius:14px;padding:10px 14px;font-size:13px;color:#5b4a52">
+    1. 車両ガチャと乗員スカウトで戦車と乗員を集める<br>
+    2. ガレージで装備と乗員を配属（車長がいると賢く動く）<br>
+    3. 編成画面で作戦を伝達して試合開始<br>
+    4. 試合は観戦形式。敵の旗車を倒せば勝利！<br>
+    5. 勝ってゴールドを稼ぎ、訓練とゴールドガチャで強くしよう。宝石は毎日のプレゼントで💎3個
+  </div>
+</div>
+<div id="app">
+  <h1>🪖 装甲乙女コレクション</h1>
+  <div id="home">
+    <div class="bar"><span>💎 <b id="gems">0</b>　🪙 <b id="coins">0</b></span><span id="stageLabel"></span></div>
+    <div id="homeBanner"><img src="image/title-bg.png" alt="" onerror="this.parentNode.style.display='none'">
+      <div class="catch">🎉 宝石ガチャ開催中！ 毎日のプレゼントで💎3個</div></div>
+    <div class="panel"><h2>📅 デイリーミッション<span class="badge" id="missionBadge" style="display:none">受取可</span></h2>
+      <div id="missionList"></div></div>
+    <div class="panel"><h2>🏫 対戦相手（大会）</h2><div class="row" id="stageRow"></div>
+      <div class="small" id="stageInfo"></div></div>
+    <div class="panel"><h2>🚩 出撃チーム</h2><div id="teamSummary" class="small"></div>
+      <div class="row" style="margin-top:6px">
+        <button id="toFormation">📋 編成・作戦</button>
+        <button id="toGarage">🏠 ガレージ</button>
+        <button id="autoFormation">✨ おまかせ編成</button>
+      </div></div>
+    <div class="panel"><h2>💎 宝石ガチャ（車両・装備）</h2>
+      <div class="row">
+        <button id="gacha1">1回 💎1</button>
+        <button id="gacha10">10連 💎10（A以上確定）</button>
+      </div>
+      <div id="gachaResult" class="small" style="margin-top:6px"></div></div>
+    <div class="panel"><h2>🪙 ゴールドガチャ（乗員スカウト）</h2>
+      <div class="row">
+        <button id="scout1">1回 100🪙</button>
+        <button id="scout10">10連 1000🪙（A以上確定）</button>
+      </div>
+      <div id="scoutResult" class="small" style="margin-top:6px"></div>
+      <div id="crewSummary" class="small"></div></div>
+    <div class="panel"><h2>🏋️ 乗員訓練</h2>
+      <div class="small">役割ごとに訓練するとその役割のレベルが上がり、能力アップやクラスアップにつながります。</div>
+      <div class="row" style="margin-top:6px"><button id="toTraining">🏋️ 訓練画面へ</button></div></div>
+    <button class="big" id="startBattle">⚔️ 試合開始</button>
+    <div class="panel" style="margin-top:8px"><h2>💾 セーブ</h2>
+      <div class="row">
+        <button id="saveJson">JSON書き出し</button>
+        <button id="loadJson">JSON読み込み</button>
+        <button id="resetSave">最初から</button>
+      </div>
+      <input type="file" id="loadFile" accept=".json" style="display:none">
+      <div class="small">自動保存されます（この端末内）。</div></div>
+  </div>
+  <nav id="bottomNav">
+    <button data-nav="home"><span class="ic">🏠</span>ホーム</button>
+    <button data-nav="formation"><span class="ic">📋</span>編成</button>
+    <button data-nav="garage"><span class="ic">🛠️</span>ガレージ</button>
+    <button data-nav="training"><span class="ic">🏋️</span>訓練</button>
+    <button data-nav="gacha"><span class="ic">💎</span>ガチャ</button>
+  </nav>
+  <div id="trainingScreen" style="display:none">
+    <div class="bar"><span>🏋️ 乗員訓練</span><span>🪙 <b id="trainCoins">0</b></span><button id="trainingBack">戻る</button></div>
+    <div class="small" style="margin-bottom:6px">乗員は職種を1つ持っていて、その職種だけ訓練できます。限界突破（ガチャで同じキャラ）で職種が増えます。訓練1回でその職種が1レベルアップ。操縦・装填・砲撃は3レベルごとに能力+1、車長は1レベルごとに命中+0.5%（最大+5%）。全役割の訓練回数の合計でクラスアップします。</div>
+    <div id="trainDetail"></div>
+    <div id="trainList"></div>
+  </div>
+  <div id="formationScreen" style="display:none">
+    <div class="bar"><span>📋 編成・作戦伝達</span><button id="formationBack">戻る</button></div>
+    <div id="formationList"></div>
+    <div class="small">各車両に作戦（コマンド）を伝達しておくと、試合中はその作戦で自律行動します。自車（1両目）も作戦で動きます。</div>
+  </div>
+  <div id="garageScreen" style="display:none">
+    <div class="bar"><span>🏠 ガレージ</span><button id="garageBack">戻る</button></div>
+    <div id="garageList"></div>
+    <div class="small">車両を選ぶと、その車両専用のガレージに入ります。装備の変更はガレージで行います。</div>
+  </div>
+  <div id="garageDetail" style="display:none">
+    <div class="bar"><span id="garageTitle">🏠 ガレージ</span><button id="garageDetailBack">ガレージ一覧へ</button></div>
+    <div class="panel" style="text-align:center">
+      <canvas id="garageCanvas" width="440" height="300" style="width:100%;background:#39432c;border-radius:8px"></canvas>
+      <div id="garageSpec" class="small" style="text-align:left;margin-top:6px"></div>
+    </div>
+    <div class="panel"><h2>🧑‍✈️ 乗員</h2><div id="garageCrew"></div>
+      <div class="small">車長は任意。いなくても出撃できますが、命中と判断が鈍くなります。車長職種の乗員を乗せると賢く動き、クラスが高いほど効果が大きいです。他の役割は戦車アバターで代理できます。</div></div>
+    <div class="panel"><h2>🔧 装備変更</h2><div id="garageEquip"></div></div>
+  </div>
+  <div id="battle" style="display:none">
+    <canvas id="cv" width="480" height="600"></canvas>
+    <div class="row" style="margin-top:6px">
+      <button id="speedBtn">⏩ 速度×1</button>
+      <button id="pauseBtn">⏸️ 一時停止</button>
+      <button id="retreatBtn">🏳️ 撤退</button>
+    </div>
+    <div id="log"></div>
+    <div id="result" style="display:none"></div>
+  </div>
+</div>
+
+<div id="gachaOverlay">
+  <div id="gachaStage">
+    <div id="gachaRays"></div>
+    <div id="gachaGlow"></div>
+    <div id="gachaCapsule">🪖</div>
+    <div id="gachaReveal">
+      <canvas id="gachaIcon" width="400" height="440" style="max-width:92vw"></canvas>
+      <div id="gachaRarity"></div>
+      <div id="gachaName"></div>
+      <div id="gachaNote"></div>
+    </div>
+  </div>
+  <div id="gachaHint">タップで次へ</div>
+  <button id="gachaSkip" style="margin-top:8px">全部表示</button>
+</div>
+<script>
+'use strict';
+// ================= データ =================
+// 素体：実在の戦車。数値は改修上限（後期型）で、レア度が型の進化段階を表す。
+const TANKS = {
+  pz4:      { name:'IV号戦車',    gun:75,  gunLen:48, armorF:80,  armorS:30, speed:38, weight:25, turret:true,  trait:'バランス型・改修幅が広い', hullL:34, hullW:22, color:'#8a8f6a' },
+  tiger:    { name:'虎I',         gun:88,  gunLen:56, armorF:100, armorS:80, speed:38, weight:57, turret:true,  trait:'重装甲・大火力',           hullL:38, hullW:25, color:'#7d7a68' },
+  sherman:  { name:'M4シャーマン', gun:76,  gunLen:52, armorF:63,  armorS:38, speed:39, weight:30, turret:true,  trait:'砲塔旋回が速い',           hullL:34, hullW:22, color:'#5f7a4a' },
+  t34:      { name:'T-34',        gun:76,  gunLen:42, armorF:75,  armorS:45, speed:53, weight:26, turret:true,  trait:'傾斜装甲・機動力',         hullL:35, hullW:22, color:'#4a6a4e' },
+  churchill:{ name:'チャーチル',   gun:75,  gunLen:36, armorF:152, armorS:95, speed:20, weight:40, turret:true,  trait:'要塞級装甲・鈍足',         hullL:38, hullW:24, color:'#6a7a5a' },
+  type89:   { name:'八九式中戦車', gun:57,  gunLen:18, armorF:17,  armorS:17, speed:25, weight:13, turret:true,  trait:'軽くて小回り・紙装甲',     hullL:28, hullW:19, color:'#9a8a5a' },
+  stug3:    { name:'III号突撃砲',  gun:75,  gunLen:48, armorF:80,  armorS:30, speed:40, weight:24, turret:false, trait:'砲塔なし・低車高',         hullL:33, hullW:22, color:'#8a8f6a' },
+  lt38:     { name:'38(t)',       gun:37,  gunLen:48, armorF:50,  armorS:25, speed:42, weight:10, turret:true,  trait:'軽快な偵察向き',           hullL:27, hullW:18, color:'#7a8a6a' },
+};
+// ガレージ画像（image/tank/<id>.png）内の車体位置（割合）。装備の見た目を重ねる基準。
+const TANK_IMG_ANCHOR = {
+  pz4:      { hullL:0.266, hullR:0.734, hullT:0.241, hullB:0.961, tipY:0.025 },
+  tiger:    { hullL:0.255, hullR:0.744, hullT:0.206, hullB:0.965, tipY:0.018 },
+  sherman:  { hullL:0.329, hullR:0.670, hullT:0.173, hullB:0.977, tipY:0.011 },
+  t34:      { hullL:0.294, hullR:0.705, hullT:0.258, hullB:0.961, tipY:0.022 },
+  churchill:{ hullL:0.271, hullR:0.711, hullT:0.132, hullB:0.965, tipY:0.032 },
+  type89:   { hullL:0.272, hullR:0.709, hullT:0.159, hullB:0.965, tipY:0.195 },
+  stug3:    { hullL:0.290, hullR:0.710, hullT:0.301, hullB:0.961, tipY:0.040 },
+  lt38:     { hullL:0.291, hullR:0.706, hullT:0.149, hullB:0.940, tipY:0.085 },
+};
+const RARITIES = ['C','B','A','S','SS','SSS'];
+const RARITY_MULT = { C:0.82, B:0.92, A:1.0, S:1.1, SS:1.2, SSS:1.32 };
+const RARITY_RATE = [ ['SSS',0.01], ['SS',0.03], ['S',0.06], ['A',0.15], ['B',0.30], ['C',1.0] ];
+const PERSONALITIES = {
+  charge:  { name:'猪突猛進', range:95,  retreatHp:0.12 },
+  balance: { name:'バランス', range:170, retreatHp:0.25 },
+  careful: { name:'慎重',     range:235, retreatHp:0.4 },
+  sniper:  { name:'狙撃手',   range:285, retreatHp:0.3 },
+  guard:   { name:'援護',     range:200, retreatHp:0.3 },
+};
+const TACTICS = {
+  free:     { name:'自由行動',       desc:'車長の性格で判断する' },
+  weakest:  { name:'弱っている敵から攻撃', desc:'HPの減った敵を優先して狙う' },
+  flag:     { name:'旗車を狙え',     desc:'相手の旗車を最優先で狙う' },
+  nearest:  { name:'近い敵から攻撃', desc:'一番近い敵を狙う' },
+  distance: { name:'距離を取って撃て', desc:'遠距離から撃ち、近づかれたら下がる' },
+  charge:   { name:'突撃',           desc:'敵に接近して撃ち合う' },
+  guard:    { name:'旗車を守れ',     desc:'味方の旗車のそばで守る' },
+};
+// 乗員名簿（固定キャラ）。クラスはレア度と同じ梯子。能力は装填・操縦・砲撃（1〜10、基準5）
+const CREW_ROSTER = {
+  mio:  { name:'ミオ', cls:'C', job:'commander',   personality:'balance', load:5, drive:5, gun:5 },
+  saki: { name:'サキ', cls:'C', job:'driver',   personality:'charge',  load:6, drive:7, gun:4 },
+  yuki: { name:'ユキ', cls:'B', job:'gunner',   personality:'careful', load:5, drive:6, gun:7 },
+  haru: { name:'ハル', cls:'B', job:'loader',   personality:'guard',   load:7, drive:5, gun:5 },
+  maki: { name:'マキ', cls:'A', job:'commander',   personality:'sniper',  load:4, drive:6, gun:9 },
+  ren:  { name:'レン', cls:'S', job:'commander',   personality:'charge',  load:8, drive:8, gun:6 },
+  eri:  { name:'エリ', cls:'SS', job:'commander',  personality:'balance', load:8, drive:7, gun:9 },
+  mao:  { name:'マオ', cls:'SSS', job:'commander', personality:'careful', load:9, drive:9, gun:10 },
+  nana: { name:'ナナ', cls:'C', job:'loader',   personality:'guard',   load:6, drive:4, gun:5 },
+  koko: { name:'ココ', cls:'C', job:'gunner',   personality:'balance', load:4, drive:6, gun:5 },
+  rina: { name:'リナ', cls:'C', job:'commander',   personality:'charge',  load:5, drive:8, gun:3 },
+  mei:  { name:'メイ', cls:'C', job:'driver',   personality:'careful', load:6, drive:5, gun:6 },
+  sora: { name:'ソラ', cls:'B', job:'commander',   personality:'charge',  load:6, drive:8, gun:5 },
+  aoi:  { name:'アオイ', cls:'B', job:'gunner', personality:'sniper',  load:5, drive:5, gun:8 },
+  hina: { name:'ヒナ', cls:'B', job:'loader',   personality:'guard',   load:8, drive:4, gun:6 },
+  kana: { name:'カナ', cls:'B', job:'driver',   personality:'balance', load:7, drive:6, gun:6 },
+  yuna: { name:'ユナ', cls:'A', job:'driver',   personality:'careful', load:7, drive:7, gun:8 },
+  riko: { name:'リコ', cls:'A', job:'loader',   personality:'charge',  load:9, drive:7, gun:7 },
+  seira:{ name:'セイラ', cls:'S', job:'gunner', personality:'sniper',  load:7, drive:8, gun:10 },
+  reina:{ name:'レイナ', cls:'SS', job:'gunner', personality:'guard',  load:9, drive:8, gun:9 },
+};
+const CREW_ROLES = {
+  commander: { name:'車長',   desc:'任意。いると賢く動く（クラスが高いほど効果大）' },
+  driver:    { name:'操縦者', desc:'小回り（旋回・加速）が変わる' },
+  loader:    { name:'装填手', desc:'射撃間隔が変わる' },
+  gunner:    { name:'砲撃手', desc:'砲撃精度が変わる' },
+};
+const PARTS = {
+  gun:    { name:'主砲',   desc:'火力アップ' },
+  armor:  { name:'装甲板', desc:'装甲アップ・少し重い' },
+  engine: { name:'エンジン', desc:'速度アップ' },
+};
+const SCHOOLS = [
+  { name:'弱小校',   team:[['lt38','C'],['type89','C'],['lt38','C'],['type89','C'],['lt38','C']], flag:1, reward:400 },
+  { name:'機動校',   team:[['t34','C'],['lt38','B'],['t34','C'],['lt38','C'],['t34','B']], flag:0, reward:600 },
+  { name:'バランス校', team:[['pz4','B'],['sherman','B'],['stug3','B'],['t34','B'],['pz4','C']], flag:0, reward:850 },
+  { name:'重装甲校', team:[['churchill','B'],['pz4','A'],['churchill','C'],['stug3','A'],['pz4','B']], flag:0, reward:1200 },
+  { name:'強豪校',   team:[['tiger','A'],['t34','A'],['sherman','A'],['pz4','S'],['stug3','A']], flag:0, reward:1800 },
+];
+// ================= 状態 =================
+let uidSeq = 1;
+function newTankInstance(baseId, rarity) {
+  const pers = Object.keys(PERSONALITIES);
+  return { uid: uidSeq++, base: baseId, rarity, limitBreak: 0, crewLv: 1, crewExp: 0,
+           personality: pers[Math.floor(Math.random() * pers.length)],
+           tactic: 'free',
+           crew: { commander: null, driver: null, loader: null, gunner: null },
+           equip: { gun: null, armor: null, engine: null } };
+}
+function defaultState() {
+  uidSeq = 1;
+  // はじめは戦車を持っていない。ガチャで手に入れた車両だけがガレージに入る。
+  return { coins: 1000, gems: 10, lastGiftDate: null, missions: null, tanks: [], parts: [], crew: [], formation: [null, null, null, null, null],
+           flagUid: null, stage: 0, cleared: -1, wins: 0, losses: 0 };
+}
+let S = defaultState();
+function saveGame() { try { localStorage.setItem('tankGameSave', JSON.stringify(S)); } catch (e) {} }
+function loadGame() {
+  try {
+    const raw = localStorage.getItem('tankGameSave');
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    if (!d || !Array.isArray(d.tanks) || !Array.isArray(d.formation)) return false;
+    S = d;
+    if (typeof S.gems !== 'number') S.gems = 10; // 旧セーブには宝石を初期分付与
+    if (!('lastGiftDate' in S)) S.lastGiftDate = null;
+    if (!('missions' in S)) S.missions = null;
+    for (const t of S.tanks) {
+      if (!t.tactic) t.tactic = 'free';
+      if (!t.crew) t.crew = { commander: null, driver: null, loader: null, gunner: null };
+    }
+    if (!Array.isArray(S.crew)) S.crew = [];
+    for (const c of S.crew) { // 職種制への移行
+      c.limitBreak = Math.min(3, c.limitBreak || 0);
+      if (!Array.isArray(c.jobs) || !c.jobs.length) {
+        c.jobs = [CREW_ROSTER[c.charId].job];
+        while (c.jobs.length < c.limitBreak + 1) gainRandomJob(c);
+      }
+    }
+    while (S.formation.length < 5) S.formation.push(null);
+    uidSeq = Math.max(0, ...S.tanks.map(t => t.uid), ...S.parts.map(p => p.uid || 0), ...S.crew.map(c => c.uid || 0)) + 1;
+    return true;
+  } catch (e) { return false; }
+}
+function tankByUid(uid) { return S.tanks.find(t => t.uid === uid); }
+function crewByUid(uid) { return (S.crew || []).find(c => c.uid === uid); }
+function crewClass(crewInst) { return crewInst.cls || CREW_ROSTER[crewInst.charId].cls; }
+// 職種：最初は1つだけ。限界突破のたびに未取得の職種がランダムで1つ増える（最大3回で全4職種）
+function crewJobs(crewInst) {
+  if (!Array.isArray(crewInst.jobs) || !crewInst.jobs.length)
+    crewInst.jobs = [CREW_ROSTER[crewInst.charId].job];
+  return crewInst.jobs;
+}
+function hasJob(crewInst, role) { return !!crewInst && crewJobs(crewInst).includes(role); }
+function gainRandomJob(crewInst) {
+  const rest = Object.keys(CREW_ROLES).filter(r => !crewJobs(crewInst).includes(r));
+  if (!rest.length) return null;
+  const job = rest[Math.floor(Math.random() * rest.length)];
+  crewInst.jobs.push(job);
+  return job;
+}
+function crewAbility(crewInst, key) {
+  if (!crewInst) return 5; // アバター代理は基準値
+  const bonus = crewInst.bonus ? (crewInst.bonus[key] || 0) : 0;
+  return Math.min(12, CREW_ROSTER[crewInst.charId][key] + crewInst.limitBreak * 0.5 + bonus);
+}
+function commanderOk(inst) {
+  const c = inst.crew && inst.crew.commander ? crewByUid(inst.crew.commander) : null;
+  if (!c || !hasJob(c, 'commander')) return false;
+  return RARITIES.indexOf(crewClass(c)) >= RARITIES.indexOf(inst.rarity);
+}
+// 車長席の注意文：職種なしは無効、クラスが戦車より低いと効果半分（出撃はできる）
+function commanderWarn(inst) {
+  const c = inst.crew && inst.crew.commander ? crewByUid(inst.crew.commander) : null;
+  if (!c) return '';
+  if (!hasJob(c, 'commander')) return ' ⚠️車長職種がありません（効果なし）';
+  if (RARITIES.indexOf(crewClass(c)) < RARITIES.indexOf(inst.rarity))
+    return ' （クラスが戦車より低いので効果半分）';
+  return '';
+}
+// 車長の効き具合：0=車長なし（鈍い）／0.5=クラスが戦車より低い／1=十分
+function commanderSmart(inst) {
+  const c = inst.crew && inst.crew.commander ? crewByUid(inst.crew.commander) : null;
+  if (!c || !hasJob(c, 'commander')) return 0;
+  return RARITIES.indexOf(crewClass(c)) >= RARITIES.indexOf(inst.rarity) ? 1 : 0.5;
+}
+// 訓練：役割ごとにレベルが上がる（内部的には訓練回数=exp。表示はLv=exp+1）。能力アップとクラスアップにつながる
+function roleLevel(crewInst, role) { return ((crewInst.exp && crewInst.exp[role]) || 0) + 1; }
+const TRAIN_CLASSUP_EXP = [3, 7, 13, 21, 31]; // Cから数えた累計訓練回数（C→B:3回、B→A:+4、A→S:+6、S→SS:+8、SS→SSS:+10）
+// 初期クラスが高い乗員も「その段に必要な回数」だけで上がれるよう、初期クラス分を差し引く
+// （例：初期SSのエリは訓練10回でSSS。差し引かないと31回必要になってしまう）
+function classUpTotalNeeded(crewInst, ci) {
+  const startCi = RARITIES.indexOf(CREW_ROSTER[crewInst.charId].cls);
+  const base = startCi > 0 ? TRAIN_CLASSUP_EXP[startCi - 1] : 0;
+  return TRAIN_CLASSUP_EXP[ci] - base;
+}
+function trainingsToNextClass(crewInst) {
+  const ci = RARITIES.indexOf(crewClass(crewInst));
+  if (ci >= 5) return null;
+  const exp = crewInst.exp || {};
+  const totalExp = Object.values(exp).reduce((a, b) => a + b, 0);
+  return Math.max(0, classUpTotalNeeded(crewInst, ci) - totalExp);
+}
+function trainCost(crewInst) { return 100 * (RARITIES.indexOf(crewClass(crewInst)) + 1); }
+function trainCrew(uid, role) {
+  const c = crewByUid(uid);
+  if (!c || !hasJob(c, role) || S.coins < trainCost(c)) return null;
+  S.coins -= trainCost(c);
+  missionProgress('train');
+  if (!c.exp) c.exp = { commander: 0, driver: 0, loader: 0, gunner: 0 };
+  if (!c.bonus) c.bonus = { load: 0, drive: 0, gun: 0 };
+  if (!c.cls) c.cls = CREW_ROSTER[c.charId].cls;
+  c.exp[role]++;
+  let msg = '⬆️ ' + CREW_ROSTER[c.charId].name + 'の' + CREW_ROLES[role].name + 'レベルが Lv' + c.exp[role] + ' → Lv' + (c.exp[role] + 1) + ' に上がった！';
+  const keyOf = { driver: 'drive', loader: 'load', gunner: 'gun' }[role];
+  if (keyOf && c.exp[role] % 3 === 0) { c.bonus[keyOf]++; msg += ' 能力もアップ！'; }
+  const totalExp = Object.values(c.exp).reduce((a, b) => a + b, 0);
+  let ci = RARITIES.indexOf(c.cls);
+  while (ci < 5 && totalExp >= classUpTotalNeeded(c, ci)) { // 旧セーブの累計でも追いつけるよう複数段対応
+    c.cls = RARITIES[ci + 1];
+    c.bonus.load++; c.bonus.drive++; c.bonus.gun++;
+    msg += ' 🎉 クラスアップ！ ' + RARITIES[ci] + '→' + c.cls;
+    ci++;
+  }
+  saveGame();
+  return msg;
+}
+function assignedCrewUids(exceptTankUid) {
+  const set = new Set();
+  for (const t of S.tanks) {
+    if (t.uid === exceptTankUid || !t.crew) continue;
+    for (const role of Object.keys(CREW_ROLES)) if (t.crew[role]) set.add(t.crew[role]);
+  }
+  return set;
+}
+function partByUid(uid) { return S.parts.find(p => p.uid === uid); }
+
+// 性能計算：素体の実性能にレア度（型進化）と装備補正を掛ける。装備補正は素体に引っ張られて上限がある。
+function tankStats(inst) {
+  const b = TANKS[inst.base];
+  const rm = RARITY_MULT[inst.rarity] * (1 + inst.limitBreak * 0.03);
+  let attack = b.gun * (0.72 + b.gunLen / 110) * rm;         // 貫通力の目安
+  let armorF = b.armorF * (0.55 + 0.45 * rm);                 // 初期型は薄い
+  let armorS = b.armorS * (0.55 + 0.45 * rm);
+  let speed = b.speed * (0.85 + 0.15 * rm);                   // km/h
+  let reload = 2.1 + b.gun / 55;
+  const eq = slot => inst.equip[slot] ? partByUid(inst.equip[slot]) : null;
+  const pg = eq('gun'), pa = eq('armor'), pe = eq('engine');
+  if (pg) { attack += Math.min(6 + RARITIES.indexOf(pg.rarity) * 5, b.gun * 0.28); reload *= 1.05; }
+  if (pa) { const add = Math.min(4 + RARITIES.indexOf(pa.rarity) * 6, b.armorF * 0.45 + 6);
+            armorF += add; armorS += add * 0.7; speed *= 0.96; }
+  if (pe) { speed *= 1 + Math.min(0.04 + RARITIES.indexOf(pe.rarity) * 0.03, 0.16); }
+  const hp = Math.round((70 + b.weight * 2.3) * (0.85 + 0.15 * rm));
+  return { attack, armorF, armorS, speedKmh: speed, hp, reload,
+           sight: 310, range: 235 + b.gunLen * 1.7 };
+}
+
+// ================= ガチャ =================
+function rollRarity(minA) {
+  const r = Math.random();
+  for (const [rar, rate] of RARITY_RATE) if (r < rate) {
+    if (minA && RARITIES.indexOf(rar) < RARITIES.indexOf('A')) return 'A';
+    return rar;
+  }
+  return 'C';
+}
+function pullGacha(minA) {
+  const rarity = rollRarity(minA);
+  if (Math.random() < (S.tanks.length < 3 ? 0.85 : 0.6)) { // 車両（3両未満は出やすい）
+    const ids = Object.keys(TANKS);
+    const base = ids[Math.floor(Math.random() * ids.length)];
+    const dup = S.tanks.find(t => t.base === base && t.rarity === rarity);
+    if (dup && dup.limitBreak < 5) { dup.limitBreak++; return { kind:'tank', base, rarity, note:'限界突破+' + dup.limitBreak }; }
+    if (dup) { S.gems += 1; return { kind:'tank', base, rarity, note:'重複→💎1' }; }
+    const inst = newTankInstance(base, rarity);
+    S.tanks.push(inst);
+    return { kind:'tank', base, rarity, note:'新規！' };
+  }
+  const slots = Object.keys(PARTS);
+  const slot = slots[Math.floor(Math.random() * slots.length)];
+  const part = { uid: uidSeq++, slot, rarity };
+  S.parts.push(part);
+  return { kind:'part', slot, rarity, note: PARTS[slot].desc };
+}
+function pullScout(minA) {
+  const rarity = rollRarity(minA);
+  const maxed = id => { const c = S.crew.find(x => x.charId === id); return c && c.limitBreak >= 3; };
+  let candidates = Object.keys(CREW_ROSTER).filter(id => CREW_ROSTER[id].cls === rarity && !maxed(id));
+  if (!candidates.length) // そのレア度が全員限界突破MAXなら、他のレア度から選ぶ
+    candidates = Object.keys(CREW_ROSTER).filter(id => !maxed(id));
+  if (!candidates.length) { // 全員MAXならゴールドに変換
+    S.coins += 300;
+    return { kind:'crew', charId:'mio', rarity, note:'全員限界突破MAX！→300🪙' };
+  }
+  const charId = candidates[Math.floor(Math.random() * candidates.length)];
+  const dup = S.crew.find(c => c.charId === charId);
+  if (dup) { // 限界突破ボーナス：未取得の職種がランダムで1つ増える
+    dup.limitBreak++;
+    const job = gainRandomJob(dup);
+    return { kind:'crew', charId, rarity: CREW_ROSTER[charId].cls,
+             note:'限界突破+' + dup.limitBreak + (job ? ' 🎉' + CREW_ROLES[job].name + 'の職種を習得！' : '') };
+  }
+  S.crew.push({ uid: uidSeq++, charId, limitBreak: 0, jobs: [CREW_ROSTER[charId].job] });
+  return { kind:'crew', charId, rarity: CREW_ROSTER[charId].cls,
+           note:'スカウト成功！職種：' + CREW_ROLES[CREW_ROSTER[charId].job].name };
+}
+function doScout(n) {
+  const cost = n * 100;
+  if (S.coins < cost) return null;
+  S.coins -= cost;
+  missionProgress('gacha');
+  const results = [];
+  for (let i = 0; i < n; i++) results.push(pullScout(n === 10 && i === 9));
+  saveGame();
+  return results;
+}
+function todayStr(d) { const t = d || new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }
+function giftAvailable() { return S.lastGiftDate !== todayStr(); }
+function claimDailyGift() { // 1日に1回、宝石3個
+  if (!giftAvailable()) return false;
+  S.gems += 3; S.lastGiftDate = todayStr(); saveGame();
+  return true;
+}
+const DAILY_MISSIONS = [
+  { id: 'battle', name: '試合に1回出場する', reward: { coins: 100 }, label: '🪙100' },
+  { id: 'win', name: '試合に1回勝利する', reward: { gems: 1 }, label: '💎1' },
+  { id: 'gacha', name: 'ガチャを1回回す', reward: { coins: 100 }, label: '🪙100' },
+  { id: 'train', name: '乗員を1回訓練する', reward: { coins: 100 }, label: '🪙100' },
+  { id: 'all', name: 'デイリーミッションを全部達成', reward: { gems: 2 }, label: '💎2' },
+];
+function missionState() {
+  if (!S.missions || S.missions.date !== todayStr())
+    S.missions = { date: todayStr(), done: {}, claimed: {} };
+  return S.missions;
+}
+function missionProgress(id) { missionState(); S.missions.done[id] = true; saveGame(); }
+function missionClaimable(id) {
+  const m = missionState();
+  if (m.claimed[id]) return false;
+  if (id === 'all') return DAILY_MISSIONS.slice(0, 4).every(x => m.done[x.id]);
+  return !!m.done[id];
+}
+function claimMission(id) {
+  if (!missionClaimable(id)) return false;
+  const def = DAILY_MISSIONS.find(x => x.id === id);
+  if (def.reward.coins) S.coins += def.reward.coins;
+  if (def.reward.gems) S.gems += def.reward.gems;
+  S.missions.claimed[id] = true; saveGame();
+  return true;
+}
+function doGacha(n) { // 宝石ガチャ：1回💎1
+  const cost = n;
+  if (S.gems < cost) return null;
+  S.gems -= cost;
+  missionProgress('gacha');
+  const results = [];
+  for (let i = 0; i < n; i++) results.push(pullGacha(n === 10 && i === 9));
+  saveGame();
+  return results;
+}
+// ================= 戦闘 =================
+const FIELD_W = 480, FIELD_H = 600;
+let B = null; // 戦闘状態
+function angDiff(a, b) { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; }
+function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+function generateField(stage) {
+  const zones = [];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  zones.push({ type:'road', x: rnd(180, 260), y: 0, w: 44, h: FIELD_H });
+  for (let i = 0; i < 5; i++) zones.push({ type:'forest', x: rnd(20, 400), y: rnd(90, 470), w: rnd(70, 120), h: rnd(60, 100) });
+  zones.push({ type:'hill', x: rnd(30, 300), y: rnd(120, 380), w: 130, h: 90 });
+  for (let i = 0; i < 3; i++) zones.push({ type:'mud', x: rnd(30, 380), y: rnd(120, 440), w: rnd(60, 100), h: rnd(40, 70) });
+  const buildings = [];
+  for (let i = 0; i < 5; i++) buildings.push({ x: rnd(40, 390), y: rnd(130, 430), w: rnd(34, 56), h: rnd(30, 48) });
+  return { zones, buildings };
+}
+function terrainAt(x, y) {
+  if (!B) return 'plain';
+  let t = 'plain';
+  for (const z of B.field.zones) if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) t = z.type;
+  return t;
+}
+function losClear(a, b) {
+  for (const r of B.field.buildings) {
+    // 線分と矩形の交差（サンプリング）
+    const steps = 24;
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
+      if (x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h) return false;
+    }
+  }
+  return true;
+}
+function canSee(u, e) {
+  const d = dist(u, e);
+  const sight = u.stats.sight * (terrainAt(e.x, e.y) === 'forest' ? 0.55 : 1);
+  return d <= sight && losClear(u, e);
+}
+function makeUnit(inst, team, x, y, isFlag, isPlayer) {
+  const st = tankStats(inst);
+  // 乗員能力：車長の性格・装填（射撃間隔）・操縦（小回り）・砲撃（精度）。アバター代理は基準値
+  const crewOf = role => team === 0 && inst.crew && inst.crew[role] ? crewByUid(inst.crew[role]) : null;
+  const commander = crewOf('commander');
+  // 車長は任意。いないと命中と判断が鈍り、作戦の狙いも時々外す。敵校は車長あり扱い
+  const smart = team !== 0 ? 1 : commanderSmart(inst);
+  const personality = smart > 0 && commander ? CREW_ROSTER[commander.charId].personality
+    : team !== 0 ? inst.personality : 'balance'; // 車長なしは無難な性格
+  const reloadMult = 1 - (crewAbility(crewOf('loader'), 'load') - 5) * 0.03;
+  const turnMult = 1 + (crewAbility(crewOf('driver'), 'drive') - 5) * 0.06;
+  const commanderBonus = smart === 0 ? -0.08
+    : commander ? (RARITIES.indexOf(crewClass(commander)) * 0.005 +
+       (commander.exp ? Math.min(0.05, commander.exp.commander * 0.005) : 0)) * smart : 0;
+  const hitBonus = (crewAbility(crewOf('gunner'), 'gun') - 5) * 0.015 + commanderBonus;
+  const decideInterval = smart === 0 ? 0.8 : smart < 1 ? 0.6 : 0.4;
+  return { inst, team, x, y, hull: team === 0 ? -Math.PI / 2 : Math.PI / 2,
+           turret: team === 0 ? -Math.PI / 2 : Math.PI / 2,
+           hp: st.hp, maxHp: st.hp, stats: st, reloadT: 1 + Math.random(),
+           moveTarget: null, target: null, personality, tactic: inst.tactic || 'free',
+           reloadMult, turnMult, hitBonus, smart, decideInterval,
+           isFlag, isPlayer: !!isPlayer, alive: true, decideT: Math.random() * 0.4,
+           name: TANKS[inst.base].name, lastLog: '' };
+}
+// おまかせ編成：強い順に最大5両を選び、車長職種の乗員をクラス順に割り当て、旗車まで決める（車長は任意）
+function autoFormation() {
+  if (!S.tanks.length) return false;
+  const power = t => { const st = tankStats(t); return st.attack + st.armorF * 0.7 + st.hp * 0.35; };
+  const tanks = S.tanks.slice().sort((a, b) => power(b) - power(a));
+  const crewPool = (S.crew || []).slice();
+  const picked = tanks.slice(0, 5).map(t => ({ tank: t, commanderUid: null }));
+  // 車長はクラスの高い順に、レア度の高い戦車から割り当てる（効果半分を避ける）
+  const commanders = crewPool.filter(c => hasJob(c, 'commander'))
+    .sort((a, b) => RARITIES.indexOf(crewClass(b)) - RARITIES.indexOf(crewClass(a)));
+  const byRarity = picked.slice().sort((a, b) =>
+    RARITIES.indexOf(b.tank.rarity) - RARITIES.indexOf(a.tank.rarity));
+  byRarity.forEach((p, i) => {
+    if (commanders[i]) {
+      p.commanderUid = commanders[i].uid;
+      crewPool.splice(crewPool.indexOf(commanders[i]), 1);
+    }
+  });
+  // 残りの乗員を操縦者・装填手・砲撃手に、能力の高い組み合わせから割り当てる
+  const roleKey = { driver: 'drive', loader: 'load', gunner: 'gun' };
+  const seatPairs = [];
+  for (const p of picked)
+    for (const role of Object.keys(roleKey))
+      seatPairs.push({ tank: p.tank, role, key: roleKey[role] });
+  while (crewPool.length) {
+    let best = null;
+    for (const seat of seatPairs) {
+      if (seat.crewUid) continue;
+      crewPool.forEach((c, i) => {
+        if (!hasJob(c, seat.role)) return;
+        const ability = crewAbility(c, seat.key);
+        if (!best || ability > best.ability) best = { seat, idx: i, ability };
+      });
+    }
+    if (!best) break;
+    best.seat.crewUid = crewPool.splice(best.idx, 1)[0].uid;
+  }
+  // 選んだ乗員が他の車両・役割に残っていたら外す（重複搭乗防止）
+  const chosen = new Set([
+    ...picked.map(p => p.commanderUid),
+    ...seatPairs.map(s => s.crewUid),
+  ].filter(Boolean));
+  for (const t of S.tanks) {
+    if (!t.crew) t.crew = { commander: null, driver: null, loader: null, gunner: null };
+    for (const role of Object.keys(CREW_ROLES))
+      if (t.crew[role] && chosen.has(t.crew[role])) t.crew[role] = null;
+  }
+  // 編成車両の席はおまかせ結果で組み直す（余った席はアバター代理）
+  picked.forEach(p => {
+    p.tank.crew = { commander: p.commanderUid, driver: null, loader: null, gunner: null };
+  });
+  for (const seat of seatPairs)
+    if (seat.crewUid) seat.tank.crew[seat.role] = seat.crewUid;
+  S.formation = [0, 1, 2, 3, 4].map(i => picked[i] ? picked[i].tank.uid : null);
+  const flagPick = picked.slice().sort((a, b) => tankStats(b.tank).hp - tankStats(a.tank).hp)[0];
+  S.flagUid = flagPick ? flagPick.tank.uid : null;
+  saveGame();
+  return formationReady();
+}
+function deployedTanks() { return S.formation.filter(uid => uid && tankByUid(uid)); }
+function formationReady() {
+  const dep = deployedTanks();
+  return dep.length >= 3 && dep.includes(S.flagUid); // 車長は任意（いると賢く動く）
+}
+// 出撃できない理由を具体的に言う（「編成が未完成」だけでは何が足りないか分からないため）
+function formationBlockReason() {
+  if (formationReady()) return '';
+  const dep = deployedTanks();
+  const reasons = [];
+  if (dep.length < 3) reasons.push('編成があと' + (3 - dep.length) + '両足りません（3〜5両で出撃できます）');
+  if (dep.length && !dep.includes(S.flagUid)) reasons.push('旗車が決まっていません（編成画面で🚩旗車にする）');
+  return reasons.join('／');
+}
+function startBattle(stageIdx) {
+  if (!formationReady()) return null;
+  const school = SCHOOLS[stageIdx];
+  const units = [];
+  const px = [240, 130, 350, 55, 425];
+  const py = [520, 545, 545, 520, 520];
+  const dep = deployedTanks();
+  dep.forEach((uid, i) => {
+    const inst = tankByUid(uid);
+    units.push(makeUnit(inst, 0, px[i], py[i], uid === S.flagUid, i === 0));
+  });
+  // 敵も自軍と同じ両数で出てくる（最大5対5）
+  school.team.slice(0, dep.length).forEach(([base, rarity], i) => {
+    const inst = newTankInstance(base, rarity);
+    inst.personality = ['balance','charge','careful','sniper','guard'][Math.floor(Math.random() * 5)];
+    units.push(makeUnit(inst, 1, px[i], 600 - py[i], i === Math.min(school.flag, dep.length - 1), false));
+  });
+  B = { units, field: generateField(stageIdx), effects: [], cutin: null, cutinQueue: [], time: 0, over: false,
+        winner: null, order: 'free', stage: stageIdx, logLines: [] };
+  blog('⚔️ ' + school.name + ' との試合開始！旗車を撃破せよ');
+  return B;
+}
+function blog(msg) {
+  if (!B) return;
+  B.logLines.push(msg);
+  if (B.logLines.length > 5) B.logLines.shift();
+  const el = document.getElementById('log');
+  if (el) el.innerHTML = B.logLines.join('<br>');
+}
+
+// カットインセリフAI（小型AI・通信なし。＠に相手の戦車名を差し込む）
+const TANK_SERIF_MODEL = {"vocab": "^■ !…♪、。あいうえおかがきくけこごさしすせそただちってでとどなにねのはまみめもゃやよらりるれわをんエジン一丈下中了事仕停側入出則力効動勝危却反取命塔填大夫威完少履帯帰幕張強弾当戦抜持撃敗敵旗来次止決煙狙甲留疲痛発白直砲被装見覚負貫距車退逃通避離面！＠", "ctx": 16, "embDim": 16, "hidden": 128, "condDim": 4, "emb": {"scale": 0.00823623458231528, "shape": [128, 16], "data": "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"}, "W1": {"scale": 0.007207128006642259, "shape": [260, 128], "data": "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"}, "W2": {"scale": 0.013444796321898933, "shape": [128, 128], "data": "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"}, "b1": [0.05107, -0.03227, 0.04787, 0.02623, 0.05052, -0.03374, 0.09128, 0.09907, 0.06125, 0.02304, 0.06055, 0.1101, 0.06369, 0.13486, 0.08511, 0.00747, 0.02763, 0.08288, 0.08094, 0.04376, 0.13769, 0.0078, 0.0787, -0.01223, 0.10543, 0.02759, 0.0141, 0.09032, 0.04381, 0.0888, 0.08941, 0.06537, 0.08194, 0.04244, 0.09674, 0.06651, 0.04481, 0.13107, 0.08997, 0.07914, 0.05619, 0.07545, 0.10627, 0.08146, 0.04217, 0.07275, 0.03207, 0.10098, 0.04155, 0.04276, 0.08495, 0.05385, 0.11332, 0.09748, 0.09618, 0.10964, 0.13335, 0.13358, 0.11256, 0.05523, 0.04715, 0.04391, 0.03951, 0.0836, 0.11093, 0.08879, 0.12216, 0.04916, 0.06655, 0.03236, 0.09833, 0.03116, 0.15351, 0.00518, 0.01383, 0.05797, 0.10389, 0.055, 0.01388, 0.01109, 0.04944, 0.12532, 0.06659, -0.02952, 0.08383, 0.07205, 0.05883, 0.06509, 0.07011, 0.13262, 0.04059, 0.0578, 0.07134, 0.08286, 0.00291, 0.05155, -0.04917, 0.0996, 0.03142, 0.06588, 0.034, 0.04902, 0.06359, 0.11967, 0.11633, 0.13908, 0.03954, -0.0403, 0.03582, 0.04786, 0.02877, 0.08782, 0.03207, 0.07192, 0.09968, 0.0593, 0.14098, 0.04815, 0.05548, 0.0774, 0.1153, 0.06619, 0.07357, 0.05277, 0.07788, 0.01609, 0.02969, -0.01996], "b2": [-0.0637, 0.04714, 0.00416, 0.00209, -0.00605, 0.02692, 0.00546, 0.02639, -0.05097, 0.03834, -0.03126, 0.0549, 0.0039, 0.02118, 0.02278, 0.00436, -0.01218, -0.05288, 0.07417, 0.00284, -0.03416, 0.01131, 0.00791, -0.04492, -0.00594, 0.00718, -0.02275, 0.02553, -0.01299, -0.014, -0.00118, -0.02231, -0.04705, 0.03739, 0.00727, -0.04911, 0.02188, 0.00892, 0.03008, -0.07416, 0.01804, -0.01357, 0.00104, 0.01315, 0.00794, 0.01445, -0.01071, 0.0331, -0.00802, -0.02646, 0.02116, 0.02958, -0.01741, -0.01139, -0.00602, -0.04267, -0.02012, -0.04421, -0.01798, -0.03103, -0.02298, 0.02241, -0.00031, -0.01567, 0.00861, -0.02861, -0.01582, -0.02052, -0.01271, -0.04955, -0.02602, 0.00704, 0.00346, -0.05533, -0.02929, 0.01321, 0.00279, -0.01436, -0.01766, -0.02997, -0.05097, -0.01559, 0.00057, -0.05337, -0.01941, -0.00826, -0.01204, -0.04454, -0.03369, 0.0056, -0.00067, -0.05005, -0.06217, -0.01581, -0.02513, -0.008, -0.03398, -0.01138, -0.03946, 0.01195, -0.00503, -0.04164, -0.02004, -0.00368, 0.00969, -0.00441, -0.01378, 0.00231, -0.03217, -0.04783, -0.02944, -0.00226, -0.01651, 0.05063, 0.04764, -0.00759, -0.02434, 0.01569, -0.02007, 0.00149, -0.00766, -0.05592, -0.02304, -0.03299, -0.00955, 0.01006, 0.02903, 0.01516]};
+let _serifCache = null;
+function serifAI() {
+  if (_serifCache) return _serifCache;
+  const dequant = q => { const bin = atob(q.data); const out = new Float32Array(bin.length);
+    for (let i = 0; i < bin.length; i++) { let v = bin.charCodeAt(i); if (v > 127) v -= 256; out[i] = v * q.scale; } return out; };
+  const M = TANK_SERIF_MODEL;
+  _serifCache = { vocab: Array.from(M.vocab), emb: dequant(M.emb), W1: dequant(M.W1), W2: dequant(M.W2),
+    b1: Float32Array.from(M.b1), b2: Float32Array.from(M.b2), ctx: M.ctx, embDim: M.embDim, hidden: M.hidden };
+  _serifCache.stoi = new Map(_serifCache.vocab.map((c, i) => [c, i]));
+  return _serifCache;
+}
+function genSerifRaw(cat) {
+  const A = serifAI(), V = A.vocab.length;
+  const seq = new Array(A.ctx).fill(A.stoi.get('^')); const out = [];
+  const x = new Float32Array(A.ctx * A.embDim + 4), h = new Float32Array(A.hidden);
+  for (let step = 0; step < 40; step++) {
+    for (let pos = 0; pos < A.ctx; pos++) { const id = seq[seq.length - A.ctx + pos];
+      x.set(A.emb.subarray(id * A.embDim, (id + 1) * A.embDim), pos * A.embDim); }
+    x.fill(0, A.ctx * A.embDim); x[A.ctx * A.embDim + cat] = 1;
+    for (let j = 0; j < A.hidden; j++) { let s = A.b1[j];
+      for (let i = 0; i < x.length; i++) s += x[i] * A.W1[i * A.hidden + j]; h[j] = s > 0 ? s : 0; }
+    const logits = new Float32Array(V);
+    for (let j = 0; j < V; j++) { let s = A.b2[j];
+      for (let i = 0; i < A.hidden; i++) s += h[i] * A.W2[i * V + j]; logits[j] = s / 0.65; }
+    for (const c of new Set(out.slice(-8))) { const id = A.stoi.get(c);
+      if (id !== undefined) logits[id] -= 0.7; }
+    const idx = Array.from(logits.keys()).sort((a, b) => logits[b] - logits[a]).slice(0, 12);
+    const max = logits[idx[0]]; let sum = 0;
+    const probs = idx.map(i => { const pr = Math.exp(logits[i] - max); sum += pr; return pr; });
+    let r = Math.random() * sum, nxt = idx[idx.length - 1];
+    for (let k = 0; k < idx.length; k++) { r -= probs[k]; if (r <= 0) { nxt = idx[k]; break; } }
+    if (nxt === A.stoi.get('■')) break;
+    out.push(A.vocab[nxt]); seq.push(nxt);
+  }
+  return out.join('');
+}
+const SERIF_BAD = /(はは|がが|をを|にに|のの|へへ|もも|とと|でで)/;
+function genCutinSerif(kind, otherName) {
+  const cat = kind === 'happy' ? 0 : kind === 'hurt' ? 1 : 2;
+  for (let t = 0; t < 10; t++) {
+    const s = genSerifRaw(cat);
+    if (s.includes('＠') && !SERIF_BAD.test(s)) return s.split('＠').join(otherName);
+  }
+  return otherName + (kind === 'happy' ? '、命中です！' : kind === 'hurt' ? '、被弾しました！' : '、退却します！');
+}
+// アバター／SDキャラのカットイン（命中・被弾・退却）
+function queueCutin(unit, kind, otherName) {
+  if (!B || unit.team !== 0) return;
+  const now = B.time;
+  if (kind !== 'retreat') {
+    if (unit.cutinCd !== undefined && now - unit.cutinCd < 5) return; // 同じ車両は5秒に1回まで
+    unit.cutinCd = now;
+  }
+  const item = { base: unit.inst.base, kind,
+    text: genCutinSerif(kind, otherName || TANKS[unit.inst.base].name),
+    t: 0, dur: kind === 'retreat' ? 2.4 : 1.4 };
+  if (kind === 'retreat') { B.cutin = item; B.cutinQueue = B.cutinQueue.filter(q => q.kind === 'retreat'); }
+  else if (!B.cutin) B.cutin = item;
+  else if (B.cutinQueue.length < 2) B.cutinQueue.push(item);
+}
+function updateCutin(dt) {
+  if (!B || !B.cutin) return;
+  B.cutin.t += dt;
+  if (B.cutin.t >= B.cutin.dur) B.cutin = B.cutinQueue.shift() || null;
+}
+function drawBandage(x, y, scale) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.35); ctx.scale(scale, scale);
+  ctx.fillStyle = '#f2d5a0'; ctx.strokeStyle = '#c9a86a'; ctx.lineWidth = 1;
+  for (const rot of [0, Math.PI / 2]) {
+    ctx.save(); ctx.rotate(rot);
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-16, -5, 32, 10, 5); else ctx.rect(-16, -5, 32, 10);
+    ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  ctx.fillStyle = '#e8c88f'; ctx.fillRect(-5, -5, 10, 10);
+  ctx.fillStyle = '#c9a86a';
+  for (const [dx, dy] of [[-11, 0], [11, 0], [0, -11], [0, 11]]) {
+    ctx.beginPath(); ctx.arc(dx, dy, 1.4, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawCutin() {
+  if (!B || !B.cutin) return;
+  const c = B.cutin;
+  const slide = Math.min(1, c.t / 0.18);
+  const fade = c.t > c.dur - 0.25 ? Math.max(0, (c.dur - c.t) / 0.25) : 1;
+  const isSd = c.kind === 'retreat';
+  const pw = 300, ph = isSd ? 168 : 132;
+  const px = 8 - (1 - slide) * (pw + 16), py = FIELD_H - ph - 8;
+  ctx.save(); ctx.globalAlpha = fade;
+  ctx.fillStyle = 'rgba(255,250,246,0.95)';
+  ctx.strokeStyle = c.kind === 'happy' ? '#ff8fb3' : '#7ab5e8'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(px, py, pw, ph, 16); else ctx.rect(px, py, pw, ph);
+  ctx.fill(); ctx.stroke();
+  const cutRec = loadGameImage('image/cutin/' + c.base + '-' + c.kind + '.png');
+  if (cutRec.ok && cutRec.img) {
+    // 表情差分絵（ご機嫌／絆創膏／SD退却）を枠に収まるよう縮小して下揃え
+    const bw = isSd ? 92 : 100, bh = ph - 12;
+    const sc = Math.min(bw / cutRec.img.width, bh / cutRec.img.height);
+    const dw = cutRec.img.width * sc, dh = cutRec.img.height * sc;
+    ctx.drawImage(cutRec.img, px + 6 + (bw - dw) / 2, py + ph - 6 - dh, dw, dh);
+  } else {
+    const rec = isSd ? loadAvatarSdImage(c.base) : loadAvatarImage(c.base);
+    if (rec.ok && rec.img) {
+      if (isSd) ctx.drawImage(rec.img, 0, 40, 450, 820, px + 6, py + 6, 86, 156);
+      else ctx.drawImage(rec.img, 105, 0, 240, 300, px + 6, py + 6, 96, 120);
+    }
+    if (c.kind === 'hurt') drawBandage(px + 72, py + 54, 0.62);
+    if (isSd) drawBandage(px + 52, py + 58, 0.5);
+  }
+  if (c.kind === 'happy' && !cutRec.ok) {
+    ctx.font = '22px sans-serif'; ctx.fillText('✨', px + 92, py + 34);
+    ctx.fillStyle = 'rgba(255,150,180,0.4)';
+    ctx.beginPath(); ctx.arc(px + 40, py + 74, 6, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(px + 76, py + 74, 6, 0, 7); ctx.fill();
+  }
+  // 吹き出し
+  const bx = px + (isSd ? 100 : 112), by = py + ph / 2 - 30;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e8a0b8'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(bx, by, pw - (bx - px) - 12, 60, 14); else ctx.rect(bx, by, pw - (bx - px) - 12, 60);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#5a3a3a'; ctx.textAlign = 'center';
+  const bw2 = pw - (bx - px) - 12;
+  if (c.text.length <= 8) { ctx.font = 'bold 24px sans-serif'; ctx.fillText(c.text, bx + bw2 / 2, by + 40); }
+  else { // 長いセリフは2行に折る
+    ctx.font = 'bold 17px sans-serif';
+    const mid = Math.ceil(c.text.length / 2);
+    let cut = c.text.indexOf('、', Math.max(0, mid - 4));
+    cut = (cut >= 0 && cut < mid + 4) ? cut + 1 : mid;
+    ctx.fillText(c.text.slice(0, cut), bx + bw2 / 2, by + 27);
+    ctx.fillText(c.text.slice(cut), bx + bw2 / 2, by + 49);
+  }
+  ctx.textAlign = 'left';
+  ctx.restore();
+}
+function aiDecide(u) {
+  const pers = PERSONALITIES[u.personality];
+  const enemies = B.units.filter(e => e.alive && e.team !== u.team);
+  const visible = enemies.filter(e => canSee(u, e));
+  let target = null;
+  if (visible.length) {
+    const flag = visible.find(e => e.isFlag);
+    const ignoreTactic = u.smart === 0 && Math.random() < 0.4; // 車長なしは作戦の狙いを時々外す
+    if (!ignoreTactic && u.tactic === 'weakest') target = visible.slice().sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+    else if (!ignoreTactic && u.tactic === 'flag' && flag) target = flag;
+    else if (u.tactic === 'nearest') target = visible.slice().sort((a, b) => dist(u, a) - dist(u, b))[0];
+    else if (flag && (u.personality === 'charge' || u.personality === 'balance')) target = flag;
+    else target = visible.slice().sort((a, b) => dist(u, a) - dist(u, b))[0];
+  }
+  const prevTarget = u.target;
+  u.target = target;
+  if (target && target !== prevTarget && u.team === 0)
+    blog('🎯 ' + u.name + '（作戦：' + TACTICS[u.tactic].name + '）：' + target.name + ' を狙う');
+  const myFlag = B.units.find(e => e.alive && e.team === u.team && e.isFlag);
+  const player = B.units.find(e => e.isPlayer);
+  let goal = null;
+  const hpRate = u.hp / u.maxHp;
+  if (hpRate < pers.retreatHp && visible.length && u.tactic !== 'charge') {
+    goal = { x: u.x, y: u.team === 0 ? FIELD_H - 45 : 45 };
+    if (u.team === 0 && u.lastLog !== 'retreat') { blog('💨 ' + u.name + '：損傷大、下がる！'); u.lastLog = 'retreat'; }
+  } else if (u.tactic === 'guard' && myFlag && !u.isFlag) {
+    goal = { x: myFlag.x + (u.x < myFlag.x ? -55 : 55), y: myFlag.y + (u.team === 0 ? 25 : -25) };
+  } else if (target) {
+    const esc = B.time > 90 ? Math.max(0.5, 1 - (B.time - 90) / 180) : 1; // 長引いたら距離を詰める
+    let want = pers.range;
+    if (u.tactic === 'charge') want = 85;
+    else if (u.tactic === 'distance') want = Math.min(285, u.stats.range * 0.92);
+    else if (u.tactic === 'guard') want = 210;
+    want *= esc;
+    const d = dist(u, target);
+    if (u.personality === 'sniper' && d <= u.stats.range && losClear(u, target)) goal = null; // 止まって撃つ
+    else if (u.smart > 0 && u.stats.attack < target.stats.armorF * 0.95 && d < u.stats.range) { // 側面回り込みは車長ありだけ
+      // 正面が抜けない相手には側面へ回り込む
+      const side = Math.abs(angDiff(Math.atan2(u.y - target.y, u.x - target.x), target.hull + Math.PI / 2)) <
+                   Math.abs(angDiff(Math.atan2(u.y - target.y, u.x - target.x), target.hull - Math.PI / 2)) ? 1 : -1;
+      const ang = target.hull + side * Math.PI / 2;
+      goal = { x: target.x + Math.cos(ang) * want * 0.85, y: target.y + Math.sin(ang) * want * 0.85 };
+      if (u.team === 0 && !u.isPlayer && u.lastLog !== 'flank') { blog('🔄 ' + u.name + '：正面は抜けない、側面へ回る'); u.lastLog = 'flank'; }
+    }
+    else if (d > want + 15 || d < want - 35) {
+      const ang = Math.atan2(u.y - target.y, u.x - target.x);
+      goal = { x: target.x + Math.cos(ang) * want, y: target.y + Math.sin(ang) * want };
+    } else goal = null;
+  } else {
+    // 索敵前進：相手側へ。援護は旗車の近くに残る
+    if ((u.personality === 'guard' || u.tactic === 'guard') && myFlag && !u.isFlag)
+      goal = { x: myFlag.x + (u.x < myFlag.x ? -55 : 55), y: myFlag.y + 20 };
+    else goal = { x: u.x + (240 - u.x) * 0.3, y: u.team === 0 ? 130 : FIELD_H - 130 };
+  }
+  u.moveTarget = goal;
+}
+function tryFire(u) {
+  const t = u.target;
+  if (!t || !t.alive || u.reloadT > 0) return;
+  const d = dist(u, t);
+  const range = u.stats.range * (terrainAt(u.x, u.y) === 'hill' ? 1.15 : 1);
+  if (d > range || !losClear(u, t)) return;
+  const aimAng = Math.atan2(t.y - u.y, t.x - u.x);
+  const gunAng = TANKS[u.inst.base].turret ? u.turret : u.hull;
+  if (Math.abs(angDiff(aimAng, gunAng)) > 0.14) return;
+  u.reloadT = u.stats.reload * (u.reloadMult || 1) * Math.max(0.8, 1 - (u.inst.crewLv - 1) * 0.012);
+  B.effects.push({ type:'tracer', x:u.x, y:u.y, x2:t.x, y2:t.y, t:0.14 });
+  // 命中判定
+  let hitP = 0.88 - d / range * 0.38;
+  hitP -= Math.min(0.25, (t.speedNow || 0) / 320);
+  if (terrainAt(t.x, t.y) === 'forest') hitP -= 0.22;
+  if (terrainAt(u.x, u.y) === 'hill') hitP += 0.1;
+  if (u.speedNow > 12) hitP -= 0.18;
+  hitP += Math.min(0.12, (u.inst.crewLv - 1) * 0.01) + (u.hitBonus || 0);
+  if (Math.random() > hitP) { if (u.team === 0) blog('💨 ' + u.name + ' の砲撃、外れた'); return; }
+  // 装甲の向き
+  const toShooter = Math.atan2(u.y - t.y, u.x - t.x);
+  const facing = Math.abs(angDiff(t.hull, toShooter));
+  const armor = facing < Math.PI / 3 ? t.stats.armorF : facing > Math.PI * 2 / 3 ? t.stats.armorS * 0.8 : t.stats.armorS;
+  const pen = u.stats.attack * (1 - d / range * 0.22) * (0.9 + Math.random() * 0.2);
+  let dmg;
+  if (pen > armor) dmg = Math.round(20 + (pen - armor) * 0.32);
+  else { dmg = 3 + Math.floor(Math.random() * 4); if (u.team === 0) blog('🛡️ ' + t.name + ' の装甲に弾かれた！'); }
+  t.hp -= dmg;
+  B.effects.push({ type:'boom', x:t.x, y:t.y, t:0.35 });
+  if (t.hp <= 0 && t.alive) {
+    t.alive = false; t.hp = 0;
+    B.effects.push({ type:'flag', x:t.x, y:t.y, t:1.6 });
+    blog('🏳️ ' + t.name + (t.isFlag ? '（旗車）' : '') + ' 撃破！');
+    if (t.team === 0) queueCutin(t, 'retreat', u.name); // SDキャラ＋絆創膏で退却
+    else if (u.team === 0) queueCutin(u, 'happy', t.name);
+  } else if (pen > armor) { // 貫通した命中だけカットイン（弾かれたら出さない）
+    if (u.team === 0) queueCutin(u, 'happy', t.name);
+    if (t.team === 0) queueCutin(t, 'hurt', u.name);
+  }
+}
+function updateBattle(dt) {
+  if (!B || B.over) return;
+  B.time += dt;
+  for (const u of B.units) {
+    if (!u.alive) { u.speedNow = 0; continue; }
+    u.reloadT = Math.max(0, u.reloadT - dt);
+    const isAI = true; // 全車両が作戦（コマンド）で自律行動
+    if (isAI) { u.decideT -= dt; if (u.decideT <= 0) { u.decideT = u.decideInterval || 0.4; aiDecide(u); } }
+    // 移動
+    u.speedNow = 0;
+    if (u.moveTarget) {
+      const dx = u.moveTarget.x - u.x, dy = u.moveTarget.y - u.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 8) u.moveTarget = null;
+      else {
+        const want = Math.atan2(dy, dx);
+        const turn = angDiff(want, u.hull);
+        const turnRate = (TANKS[u.inst.base].weight > 40 ? 0.55 : 0.95) * (u.turnMult || 1);
+        u.hull += Math.max(-turnRate * dt, Math.min(turnRate * dt, turn));
+        if (Math.abs(turn) < 1.1) {
+          let sp = u.stats.speedKmh * 2.1;
+          const ter = terrainAt(u.x, u.y);
+          if (ter === 'mud') sp *= 0.45; else if (ter === 'road') sp *= 1.3;
+          else if (ter === 'forest') sp *= 0.8; else if (ter === 'hill') sp *= 0.75;
+          sp *= Math.max(0.25, Math.cos(turn));
+          u.x += Math.cos(u.hull) * sp * dt;
+          u.y += Math.sin(u.hull) * sp * dt;
+          u.speedNow = sp;
+        }
+      }
+    }
+    // 建物・境界・他車との衝突
+    u.x = Math.max(18, Math.min(FIELD_W - 18, u.x));
+    u.y = Math.max(18, Math.min(FIELD_H - 18, u.y));
+    for (const r of B.field.buildings) {
+      if (u.x > r.x - 13 && u.x < r.x + r.w + 13 && u.y > r.y - 13 && u.y < r.y + r.h + 13) {
+        const pushL = u.x - (r.x - 13), pushR = (r.x + r.w + 13) - u.x;
+        const pushU = u.y - (r.y - 13), pushD = (r.y + r.h + 13) - u.y;
+        const m = Math.min(pushL, pushR, pushU, pushD);
+        if (m === pushL) u.x = r.x - 13; else if (m === pushR) u.x = r.x + r.w + 13;
+        else if (m === pushU) u.y = r.y - 13; else u.y = r.y + r.h + 13;
+      }
+    }
+    for (const o of B.units) {
+      if (o === u || !o.alive) continue;
+      const d = dist(u, o);
+      if (d > 0 && d < 30) { u.x += (u.x - o.x) / d * (30 - d) * 0.5; u.y += (u.y - o.y) / d * (30 - d) * 0.5; }
+    }
+    // 砲塔追尾
+    if (u.target && u.target.alive) {
+      const aim = Math.atan2(u.target.y - u.y, u.target.x - u.x);
+      const rate = (u.inst.base === 'sherman' ? 2.4 : 1.5) * dt;
+      u.turret += Math.max(-rate, Math.min(rate, angDiff(aim, u.turret)));
+      tryFire(u);
+    } else {
+      u.turret += Math.max(-1.2 * dt, Math.min(1.2 * dt, angDiff(u.hull, u.turret)));
+    }
+  }
+  B.effects = B.effects.filter(e => (e.t -= dt) > 0);
+  updateCutin(dt);
+  // 勝敗
+  const flag0 = B.units.find(u => u.team === 0 && u.isFlag);
+  const flag1 = B.units.find(u => u.team === 1 && u.isFlag);
+  const player = B.units.find(u => u.isPlayer);
+  const alive0 = B.units.some(u => u.team === 0 && u.alive);
+  const alive1 = B.units.some(u => u.team === 1 && u.alive);
+  if (!flag1.alive || !alive1) endBattle(true);
+  else if (!flag0.alive || !alive0 || !player.alive) endBattle(false);
+  else if (B.time > 240) { // 時間切れは残HP合計で判定
+    const hp0 = B.units.filter(u => u.team === 0).reduce((s, u) => s + Math.max(0, u.hp), 0);
+    const hp1 = B.units.filter(u => u.team === 1).reduce((s, u) => s + Math.max(0, u.hp), 0);
+    endBattle(hp0 > hp1);
+  }
+}
+function endBattle(win) {
+  if (B.over) return;
+  B.over = true; B.winner = win ? 0 : 1;
+  const school = SCHOOLS[B.stage];
+  const coins = win ? school.reward : Math.round(school.reward * 0.25);
+  S.coins += coins;
+  let expMsg = [];
+  for (const uid of S.formation.filter(Boolean)) {
+    const inst = tankByUid(uid);
+    const gain = win ? 30 : 12;
+    inst.crewExp += gain;
+    const need = inst.crewLv * 40;
+    if (inst.crewExp >= need) { inst.crewExp -= need; inst.crewLv++; expMsg.push(TANKS[inst.base].name + ' 乗員Lv' + inst.crewLv); }
+  }
+  if (win) { S.wins++; if (B.stage > S.cleared) S.cleared = B.stage; } else S.losses++;
+  missionProgress('battle');
+  if (win) missionProgress('win');
+  B.result = { win, coins, expMsg };
+  saveGame();
+  if (typeof onBattleEnd === 'function') onBattleEnd(B.result);
+}
+// ================= 描画 =================
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+function drawBattle() {
+  if (!B) return;
+  ctx.fillStyle = '#7a8a52'; ctx.fillRect(0, 0, FIELD_W, FIELD_H);
+  for (const z of B.field.zones) {
+    ctx.fillStyle = { road:'#9a8f74', forest:'#4a6a3a', hill:'#93a05e', mud:'#6a5a42' }[z.type] || '#7a8a52';
+    ctx.fillRect(z.x, z.y, z.w, z.h);
+    if (z.type === 'forest') {
+      ctx.fillStyle = '#3a5a2e';
+      for (let x = z.x + 8; x < z.x + z.w; x += 18) for (let y = z.y + 8; y < z.y + z.h; y += 18) {
+        ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill();
+      }
+    }
+    if (z.type === 'hill') { ctx.fillStyle = 'rgba(255,255,240,0.25)'; ctx.fillRect(z.x, z.y, z.w, 6); }
+  }
+  ctx.fillStyle = '#8a7a68';
+  for (const r of B.field.buildings) { ctx.fillRect(r.x, r.y, r.w, r.h); ctx.strokeStyle = '#5a4a3a'; ctx.strokeRect(r.x, r.y, r.w, r.h); }
+  // 移動先マーカー
+  const player = B.units.find(u => u.isPlayer);
+  if (player && player.alive && player.moveTarget) {
+    ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(player.moveTarget.x, player.moveTarget.y, 9, 0, 7); ctx.stroke();
+  }
+  for (const u of B.units) drawTank(u);
+  for (const e of B.effects) {
+    if (e.type === 'tracer') { ctx.strokeStyle = 'rgba(255,230,150,0.9)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x2, e.y2); ctx.stroke(); }
+    if (e.type === 'boom') { ctx.fillStyle = 'rgba(255,150,60,0.8)';
+      ctx.beginPath(); ctx.arc(e.x, e.y, 16 * e.t + 6, 0, 7); ctx.fill(); }
+    if (e.type === 'flag') { ctx.font = '26px sans-serif'; ctx.fillText('🏳️', e.x - 13, e.y - 22 - (1.6 - e.t) * 12); }
+  }
+  // 上部バー
+  ctx.fillStyle = 'rgba(30,38,22,0.85)'; ctx.fillRect(0, 0, FIELD_W, 24);
+  ctx.fillStyle = '#f0ead8'; ctx.font = '13px sans-serif';
+  const a0 = B.units.filter(u => u.team === 0 && u.alive).length;
+  const a1 = B.units.filter(u => u.team === 1 && u.alive).length;
+  ctx.fillText('自軍 ' + a0 + '両 vs 敵軍 ' + a1 + '両　' + SCHOOLS[B.stage].name + '　' + Math.floor(B.time) + '秒', 8, 16);
+  drawCutin();
+}
+function drawTank(u) {
+  const b = TANKS[u.inst.base];
+  ctx.save();
+  ctx.translate(u.x, u.y);
+  if (!u.alive) ctx.globalAlpha = 0.45;
+  ctx.rotate(u.hull);
+  // 履帯
+  ctx.fillStyle = '#333';
+  ctx.fillRect(-b.hullL / 2, -b.hullW / 2, b.hullL, 5);
+  ctx.fillRect(-b.hullL / 2, b.hullW / 2 - 5, b.hullL, 5);
+  // 車体
+  ctx.fillStyle = u.alive ? b.color : '#555';
+  ctx.fillRect(-b.hullL / 2 + 2, -b.hullW / 2 + 3, b.hullL - 4, b.hullW - 6);
+  ctx.strokeStyle = u.team === 0 ? '#2e6ad8' : '#d83a2e'; ctx.lineWidth = 2;
+  ctx.strokeRect(-b.hullL / 2 + 2, -b.hullW / 2 + 3, b.hullL - 4, b.hullW - 6);
+  ctx.restore();
+  // 砲塔＋砲身
+  ctx.save();
+  ctx.translate(u.x, u.y);
+  if (!u.alive) ctx.globalAlpha = 0.45;
+  ctx.rotate(b.turret ? u.turret : u.hull);
+  const barrel = 14 + b.gunLen * 0.32;
+  ctx.fillStyle = '#2a2a2a';
+  ctx.fillRect(4, -1.8, barrel, 3.6);
+  ctx.fillStyle = u.alive ? b.color : '#555';
+  if (b.turret) { ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, 7); ctx.fill(); ctx.strokeStyle = '#222'; ctx.stroke(); }
+  else ctx.fillRect(-9, -8, 17, 16);
+  ctx.restore();
+  if (u.isFlag && u.alive) { ctx.font = '15px sans-serif'; ctx.fillText('🚩', u.x + 8, u.y - 14); }
+  if (u.isPlayer && u.alive) { ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(u.x, u.y, 21, 0, 7); ctx.stroke(); }
+  // HPバーと名前
+  if (u.alive) {
+    ctx.fillStyle = '#222'; ctx.fillRect(u.x - 17, u.y + 16, 34, 5);
+    ctx.fillStyle = u.team === 0 ? '#5ac85a' : '#e85a4a';
+    ctx.fillRect(u.x - 17, u.y + 16, 34 * Math.max(0, u.hp / u.maxHp), 5);
+    ctx.fillStyle = '#fff'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(u.name, u.x, u.y + 32);
+    ctx.textAlign = 'left';
+  }
+}
+
+// ================= 画面UI =================
+const $ = id => document.getElementById(id);
+function raritySpan(r) { return '<span class="rar-' + r + '">[' + r + ']</span>'; }
+function showScreen(name) {
+  for (const id of ['home','formationScreen','garageScreen','garageDetail','trainingScreen','battle'])
+    $(id).style.display = id === name ? 'block' : 'none';
+  $('bottomNav').style.display = name === 'battle' ? 'none' : 'flex'; // 試合中は下部ナビを隠す
+}
+function tankCardHtml(inst, extra) {
+  const b = TANKS[inst.base], st = tankStats(inst);
+  const eq = ['gun','armor','engine'].map(s => inst.equip[s] ? PARTS[s].name + raritySpan(partByUid(inst.equip[s]).rarity) : PARTS[s].name + 'なし').join(' / ');
+  return '<div class="nm">' + raritySpan(inst.rarity) + ' ' + b.name + (inst.limitBreak ? ' +' + inst.limitBreak : '') + '</div>' +
+    '<div class="small">車長：' + PERSONALITIES[inst.personality].name + '・乗員Lv' + inst.crewLv + '・作戦：' + TACTICS[inst.tactic || 'free'].name + '</div>' +
+    '<div class="small">火力' + Math.round(st.attack) + ' 装甲' + Math.round(st.armorF) + '/' + Math.round(st.armorS) +
+    ' 速度' + Math.round(st.speedKmh) + 'km/h HP' + st.hp + '</div>' +
+    '<div class="small">' + eq + '</div>' + (extra || '');
+}
+function renderHome() {
+  $('coins').textContent = S.coins;
+  $('gems').textContent = S.gems;
+  $('stageLabel').textContent = '戦績 ' + S.wins + '勝' + S.losses + '敗';
+  $('stageRow').innerHTML = SCHOOLS.map((sc, i) => {
+    const locked = i > S.cleared + 1;
+    return '<button data-stage="' + i + '" ' + (locked ? 'disabled' : '') + ' class="' + (S.stage === i ? 'sel' : '') + '">' +
+      (i + 1) + '. ' + sc.name + (i <= S.cleared ? ' ✓' : '') + '</button>';
+  }).join('');
+  const sc = SCHOOLS[S.stage];
+  $('stageInfo').textContent = '敵編成：' + sc.team.map(([b, r]) => TANKS[b].name + '[' + r + ']').join('、') + '　勝利報酬 ' + sc.reward + '🪙';
+  document.querySelectorAll('[data-stage]').forEach(btn => btn.onclick = () => { S.stage = +btn.dataset.stage; saveGame(); renderHome(); });
+  $('teamSummary').innerHTML = S.formation.map((uid, i) => {
+    const t = uid ? tankByUid(uid) : null;
+    if (!t) return (i + 1) + '両目 （空き）';
+    return (i + 1) + '両目 ' + raritySpan(t.rarity) + TANKS[t.base].name +
+      (S.flagUid === uid ? ' 🚩' : '') + '（作戦：' + TACTICS[t.tactic || 'free'].name + '）';
+  }).join('<br>') +
+  (S.tanks.length === 0 ? '<br>まだ戦車を持っていません。おすすめは初期の💎10個で「宝石ガチャ10連」、🪙1000で「ゴールドガチャ10連」。戦車が3両そろえば車長なしでも出撃できるよ。車長を乗せると賢く動くよ。' :
+   !formationReady() ? '<br>⚠️ 出撃できない理由：' + formationBlockReason() +
+     '<br>敵も同じ両数で出てきます。「✨ おまかせ編成」で車両・旗車・全役割の乗員まで一括で組めます。' : '');
+  $('crewSummary').innerHTML = '所持乗員 ' + S.crew.length + '人：' +
+    (S.crew.map(c => raritySpan(crewClass(c)) + CREW_ROSTER[c.charId].name + '(' + crewJobs(c).map(r => CREW_ROLES[r].name).join('・') + ')').join('、') || 'まだいません。スカウトしよう！');
+  const ms = missionState();
+  $('missionList').innerHTML = DAILY_MISSIONS.map(def => {
+    const claimed = ms.claimed[def.id], can = missionClaimable(def.id);
+    const done = def.id === 'all' ? can || claimed : ms.done[def.id];
+    return '<div class="mission"><span>' + (claimed ? '✅' : done ? '🎉' : '⬜') + ' ' + def.name +
+      ' <span class="small">報酬 ' + def.label + '</span></span>' +
+      '<button data-mission="' + def.id + '"' + (can ? '' : ' disabled') + '>' +
+      (claimed ? '受取済み' : '受け取る') + '</button></div>';
+  }).join('');
+  $('missionBadge').style.display = DAILY_MISSIONS.some(d => missionClaimable(d.id)) ? '' : 'none';
+  document.querySelectorAll('[data-mission]').forEach(btn => btn.onclick = () => { claimMission(btn.dataset.mission); renderHome(); });
+  const sb = $('startBattle');
+  sb.disabled = !formationReady();
+  sb.textContent = formationReady() ? '⚔️ 試合開始' : '⚔️ 試合開始（編成が未完成）';
+}
+// ---- 乗員訓練画面 ----
+let trainSelUid = null;
+function crewAssignment(uid) {
+  for (const t of S.tanks) {
+    if (!t.crew) continue;
+    for (const role of Object.keys(CREW_ROLES))
+      if (t.crew[role] === uid) return TANKS[t.base].name + 'の' + CREW_ROLES[role].name;
+  }
+  return null;
+}
+function renderTraining() {
+  $('trainCoins').textContent = S.coins;
+  if (!S.crew.length) {
+    $('trainDetail').innerHTML = '';
+    $('trainList').innerHTML = '<div class="panel"><div class="small">乗員がいません。スカウトしよう！</div></div>';
+    return;
+  }
+  const sorted = S.crew.slice().sort((a, b) =>
+    RARITIES.indexOf(crewClass(b)) - RARITIES.indexOf(crewClass(a)) || a.uid - b.uid);
+  if (!trainSelUid || !crewByUid(trainSelUid)) trainSelUid = sorted[0].uid;
+  const c = crewByUid(trainSelUid), ch = CREW_ROSTER[c.charId];
+  const exp = c.exp || { commander: 0, driver: 0, loader: 0, gunner: 0 };
+  const totalExp = Object.values(exp).reduce((a, b) => a + b, 0);
+  const ci = RARITIES.indexOf(crewClass(c));
+  const next = ci < 5 ? '次クラスまで訓練あと' + trainingsToNextClass(c) + '回' : '最高クラス';
+  const assign = crewAssignment(c.uid);
+  const roleBtn = role => {
+    const e = exp[role];
+    const hint = role === 'commander'
+      ? '命中+' + Math.min(5, e * 0.5).toFixed(1) + '%'
+      : '能力アップまであと' + (3 - (e % 3)) + '回';
+    return '<button data-train="' + role + '" style="flex:1 1 42%">' + CREW_ROLES[role].name + ' Lv' + (e + 1) +
+      ' 訓練 ' + trainCost(c) + '🪙<br><span class="small">' + hint + '</span></button>';
+  };
+  $('trainDetail').innerHTML = '<div class="panel"><div style="display:flex;gap:10px;align-items:center">' +
+    '<img src="image/crew/' + c.charId + '.png" alt="" style="width:72px;height:96px;object-fit:cover;object-position:50% 0%;border-radius:8px;background:#39432c" onerror="this.style.display=\'none\'">' +
+    '<div><div class="nm" style="font-weight:bold;font-size:17px">' + raritySpan(crewClass(c)) + ' ' + ch.name +
+    (c.limitBreak ? ' +' + c.limitBreak : '') + '</div>' +
+    '<div class="small">装填' + crewAbility(c, 'load') + ' 操縦' + crewAbility(c, 'drive') + ' 砲撃' + crewAbility(c, 'gun') + '</div>' +
+    '<div class="small">職種：' + crewJobs(c).map(r => CREW_ROLES[r].name + 'Lv' + roleLevel(c, r)).join(' ') + '</div>' +
+    '<div class="small">' + (assign ? '配属：' + assign : '未配属') + '・' + next + '</div></div></div>' +
+    '<div class="row" style="margin-top:8px">' + crewJobs(c).map(roleBtn).join('') + '</div>' +
+    '<div id="trainResult" style="margin-top:8px;font-size:16px;font-weight:bold;color:#e89b1c;min-height:22px"></div></div>';
+  $('trainList').innerHTML = '<div class="panel"><h2>乗員一覧（タップで選択）</h2>' + sorted.map(m => {
+    const a = crewAssignment(m.uid);
+    return '<button data-trainsel="' + m.uid + '" class="' + (m.uid === trainSelUid ? 'sel' : '') +
+      '" style="display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin-bottom:4px">' +
+      '<img src="image/crew/' + m.charId + '.png" alt="" style="width:36px;height:48px;object-fit:cover;object-position:50% 0%;border-radius:6px;background:#39432c" onerror="this.style.display=\'none\'">' +
+      '<span>' + raritySpan(crewClass(m)) + ' ' + CREW_ROSTER[m.charId].name +
+      (m.limitBreak ? ' +' + m.limitBreak : '') + ' ' + crewJobs(m).map(r => CREW_ROLES[r].name).join('・') +
+      ' <span class="small">' + (a ? '配属：' + a : '未配属') + '</span></span></button>';
+  }).join('') + '</div>';
+  document.querySelectorAll('[data-trainsel]').forEach(btn => btn.onclick = () => {
+    trainSelUid = +btn.dataset.trainsel; renderTraining();
+    window.scrollTo(0, 0);
+  });
+  document.querySelectorAll('[data-train]').forEach(btn => btn.onclick = () => {
+    const msg = trainCrew(trainSelUid, btn.dataset.train);
+    renderTraining();
+    $('trainResult').textContent = msg || '🪙が足りない…試合で稼ごう';
+  });
+}
+// ---- 編成・作戦伝達画面 ----
+function renderFormation() {
+  $('formationList').innerHTML = S.formation.map((uid, i) => {
+    const inst = uid ? tankByUid(uid) : null;
+    if (!inst) return '<div class="panel"><div class="nm">' + (i + 1) + '両目（空き）</div>' +
+      '<div class="small">' + (S.tanks.length ? 'ガレージの車両から選んでください。' : 'まだ戦車を持っていません。ガチャで手に入れよう！') + '</div>' +
+      '<div class="row" style="margin-top:4px"><button data-swap="' + i + '">車両を選ぶ</button></div></div>';
+    const tacticSel = '<select data-tacticsel="' + uid + '" style="width:100%;padding:10px;border-radius:14px;border:2px solid #f2a7c3;background:#fff;font-size:16px;font-weight:bold;color:#a04a6d">' +
+      Object.keys(TACTICS).map(k =>
+        '<option value="' + k + '"' + ((inst.tactic || 'free') === k ? ' selected' : '') + '>' + TACTICS[k].name + '</option>').join('') + '</select>';
+    return '<div class="panel">' + tankCardHtml(inst) +
+      '<div class="small">' + (i === 0 ? '★自車' : (i + 1) + '両目') + (S.flagUid === uid ? '　🚩旗車' : '') +
+      '　車長：' + (inst.crew && inst.crew.commander && crewByUid(inst.crew.commander)
+        ? raritySpan(crewClass(crewByUid(inst.crew.commander))) + CREW_ROSTER[crewByUid(inst.crew.commander).charId].name +
+          commanderWarn(inst)
+        : '👧 アバター代理（車長なし）') + '</div>' +
+      '<div class="row" style="margin-top:4px"><button data-flag="' + uid + '">' + (S.flagUid === uid ? '🚩旗車' : '旗車にする') + '</button>' +
+      '<button data-swap="' + i + '">交代</button></div>' +
+      '<div class="small" style="margin-top:6px">📣 作戦伝達：</div>' + tacticSel +
+      '<div class="small">' + TACTICS[inst.tactic || 'free'].desc + '</div></div>';
+  }).join('') + '<div id="swapArea"></div>';
+  document.querySelectorAll('[data-flag]').forEach(btn => btn.onclick = () => { S.flagUid = +btn.dataset.flag; saveGame(); renderFormation(); });
+  document.querySelectorAll('[data-swap]').forEach(btn => btn.onclick = () => showSwap(+btn.dataset.swap));
+  document.querySelectorAll('[data-tacticsel]').forEach(sel => sel.onchange = () => {
+    tankByUid(+sel.dataset.tacticsel).tactic = sel.value; saveGame(); renderFormation();
+  });
+}
+function showSwap(slotIdx) {
+  const area = $('swapArea');
+  const candidates = S.tanks.filter(t => !S.formation.includes(t.uid));
+  if (!candidates.length) { area.innerHTML = '<div class="panel"><div class="small">選べる車両がありません（ガチャで戦車を手に入れよう）</div></div>'; return; }
+  area.innerHTML = '<div class="panel"><div class="small">交代先を選ぶ：</div><div class="row">' +
+    candidates.map(t => '<button data-swapto="' + t.uid + '">' + raritySpan(t.rarity) + ' ' + TANKS[t.base].name + '</button>').join('') + '</div></div>';
+  area.querySelectorAll('[data-swapto]').forEach(btn => btn.onclick = () => {
+    const old = S.formation[slotIdx];
+    S.formation[slotIdx] = +btn.dataset.swapto;
+    if (S.flagUid === old || !S.flagUid) S.flagUid = S.formation[slotIdx];
+    saveGame(); renderFormation();
+  });
+}
+// ---- ガレージ ----
+function renderGarageList() {
+  if (!S.tanks.length) {
+    $('garageList').innerHTML = '<div class="panel"><div class="small">ガレージは空です。ガチャで戦車を手に入れると、ここに置かれます。</div></div>';
+    return;
+  }
+  $('garageList').innerHTML = '<div class="row">' + S.tanks.map(t =>
+    '<div class="card">' + tankCardHtml(t) +
+    '<div class="row" style="margin-top:4px"><button data-garage="' + t.uid + '">🏠 ガレージに入る</button></div></div>'
+  ).join('') + '</div>' +
+  '<div class="panel"><h2>🔧 所持装備</h2><div class="small">' +
+  (S.parts.map(p => raritySpan(p.rarity) + PARTS[p.slot].name).join('、') || 'なし') + '</div></div>';
+  document.querySelectorAll('[data-garage]').forEach(btn => btn.onclick = () => renderGarageDetail(+btn.dataset.garage));
+}
+const gameImages = {};
+let currentGarageUid = null;
+let currentGachaBase = null;
+let currentGachaCrew = null;
+function loadGameImage(path) {
+  if (gameImages[path]) return gameImages[path];
+  const rec = { img: null, ok: false };
+  gameImages[path] = rec;
+  try {
+    const img = new Image();
+    img.onload = () => { rec.ok = true;
+      if (currentGarageUid) renderGarageDetail(currentGarageUid);
+      if (currentGachaBase && path === 'image/tank/' + currentGachaBase + '.png' &&
+          $('gachaReveal').style.display !== 'none') drawTankIcon(currentGachaBase);
+      if (currentGachaCrew && path === 'image/crew/' + currentGachaCrew + '.png' &&
+          $('gachaReveal').style.display !== 'none') drawCrewIcon(currentGachaCrew); };
+    img.onerror = () => { rec.ok = false; };
+    img.src = path;
+    rec.img = img;
+  } catch (e) {}
+  return rec;
+}
+function loadTankImage(base) { return loadGameImage('image/tank/' + base + '.png'); }
+function loadAvatarImage(base) { return loadGameImage('image/avatar/' + base + '.png'); }
+function loadCrewImage(charId) { return loadGameImage('image/crew/' + charId + '.png'); }
+function loadAvatarSdImage(base) { return loadGameImage('image/avatar-sd/' + base + '.png'); }
+function drawGarageTank(inst) {
+  const rec = loadTankImage(inst.base);
+  if (!rec.ok) { drawGarageTankShape(inst); return; }
+  const c = $('garageCanvas'), g = c.getContext('2d');
+  const b = TANKS[inst.base];
+  const a = TANK_IMG_ANCHOR[inst.base];
+  g.clearRect(0, 0, 440, 300);
+  g.fillStyle = '#39432c'; g.fillRect(0, 0, 440, 300);
+  g.fillStyle = '#2c3524'; g.fillRect(0, 0, 440, 44);
+  // 画像を全体図として左に配置し、横に戦車アバターと日常SDアバターを表示
+  const img = rec.img;
+  const scale = Math.min(238 / img.width, 238 / img.height);
+  const dw = img.width * scale, dh = img.height * scale;
+  const dx = 4 + (238 - dw) / 2, dy = 50 + (238 - dh) / 2;
+  g.drawImage(img, dx, dy, dw, dh);
+  const drawSide = (rec2, x0, label) => {
+    if (rec2.ok) {
+      const s2 = Math.min(92 / rec2.img.width, 238 / rec2.img.height);
+      const w2 = rec2.img.width * s2, h2 = rec2.img.height * s2;
+      g.drawImage(rec2.img, x0 + (92 - w2) / 2, 50 + (238 - h2) / 2, w2, h2);
+    } else {
+      g.font = '48px sans-serif'; g.textAlign = 'center';
+      g.fillText('👧', x0 + 46, 160);
+      g.font = '11px sans-serif'; g.fillStyle = '#cfd8bc';
+      g.fillText(label, x0 + 46, 186);
+      g.textAlign = 'left';
+    }
+  };
+  drawSide(loadAvatarImage(inst.base), 246, '戦車アバター');
+  drawSide(loadAvatarSdImage(inst.base), 342, '日常SD');
+  const hullLx = dx + dw * a.hullL, hullRx = dx + dw * a.hullR;
+  const hullTy = dy + dh * a.hullT, hullBy = dy + dh * a.hullB;
+  // 装備の見た目オーバーレイ
+  if (inst.equip.armor) { // 装甲板：側面スカート（シュルツェン）
+    for (const sx of [hullLx - 13, hullRx]) {
+      g.fillStyle = 'rgba(105,115,95,0.95)';
+      g.fillRect(sx, hullTy + 6, 13, hullBy - hullTy - 16);
+      g.strokeStyle = '#2c3524'; g.lineWidth = 1;
+      const seg = (hullBy - hullTy - 16) / 4;
+      for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(sx, hullTy + 6 + seg * i); g.lineTo(sx + 13, hullTy + 6 + seg * i); g.stroke(); }
+      g.fillStyle = '#d8dcc8';
+      for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(sx + 6.5, hullTy + 6 + seg * (i + 0.5), 2, 0, 7); g.fill(); }
+    }
+  }
+  if (inst.equip.gun) { // 主砲：砲身スリーブ＋マズルブレーキ
+    const cx = dx + dw * 0.5, tipY = dy + dh * a.tipY;
+    const sleeveLen = Math.min(dh * 0.13, Math.max(dh * 0.05, hullTy - tipY - 4));
+    g.fillStyle = 'rgba(40,42,40,0.92)';
+    g.fillRect(cx - 3, tipY + 5, 6, sleeveLen);
+    g.fillRect(cx - 6, tipY, 12, 8); // マズルブレーキ
+    g.fillStyle = 'rgba(200,205,190,0.8)';
+    g.fillRect(cx - 3, tipY + 5, 1.8, sleeveLen);
+  }
+  if (inst.equip.engine) { // エンジン：排気管＋熱気
+    for (const ex of [hullLx + 12, hullRx - 22]) {
+      const grad = g.createRadialGradient(ex + 5, hullBy + 4, 2, ex + 5, hullBy + 4, 20);
+      grad.addColorStop(0, 'rgba(255,150,60,0.55)');
+      grad.addColorStop(1, 'rgba(255,150,60,0)');
+      g.fillStyle = grad;
+      g.beginPath(); g.arc(ex + 5, hullBy + 4, 20, 0, 7); g.fill();
+      g.fillStyle = '#3a3a36';
+      g.fillRect(ex, hullBy - 8, 10, 13);
+      g.fillStyle = '#191919';
+      g.beginPath(); g.arc(ex + 5, hullBy + 4, 4, 0, 7); g.fill();
+    }
+  }
+  // 装備チップ
+  const chips = [['gun','🎯主砲'],['armor','🛡️装甲板'],['engine','⚙️エンジン']];
+  g.font = '12px sans-serif'; g.textAlign = 'left';
+  chips.forEach(([slot, label], i) => {
+    const part = inst.equip[slot] ? partByUid(inst.equip[slot]) : null;
+    g.fillStyle = part ? 'rgba(30,38,22,0.88)' : 'rgba(30,38,22,0.45)';
+    g.fillRect(8, 54 + i * 26, 104, 21);
+    g.fillStyle = part ? RARITY_COLOR[part.rarity] : '#8a927c';
+    g.fillText(label + (part ? ' [' + part.rarity + ']' : ' なし'), 14, 69 + i * 26);
+  });
+  g.fillStyle = '#f0ead8'; g.font = 'bold 17px sans-serif'; g.textAlign = 'center';
+  g.fillText(b.name + ' 全体図（上面）', 220, 30);
+  g.textAlign = 'left';
+}
+function drawGarageTankShape(inst) {
+  const c = $('garageCanvas'), g = c.getContext('2d');
+  const b = TANKS[inst.base];
+  g.clearRect(0, 0, 440, 300);
+  // ガレージの床と壁
+  g.fillStyle = '#39432c'; g.fillRect(0, 0, 440, 300);
+  g.fillStyle = '#2c3524'; g.fillRect(0, 0, 440, 60);
+  g.strokeStyle = 'rgba(255,255,255,0.12)';
+  for (let x = 0; x <= 440; x += 44) { g.beginPath(); g.moveTo(x, 60); g.lineTo(x, 300); g.stroke(); }
+  for (let y = 60; y <= 300; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(440, y); g.stroke(); }
+  // 全体図（上面図・大きく）
+  g.save(); g.translate(220, 202); g.scale(4.6, 4.6); g.rotate(-Math.PI / 2);
+  g.fillStyle = '#2a2a2a';
+  g.fillRect(-b.hullL / 2, -b.hullW / 2, b.hullL, 5);
+  g.fillRect(-b.hullL / 2, b.hullW / 2 - 5, b.hullL, 5);
+  g.fillStyle = 'rgba(255,255,255,0.18)';
+  for (let x = -b.hullL / 2 + 2; x < b.hullL / 2 - 2; x += 4) { g.fillRect(x, -b.hullW / 2 + 1, 2, 3); g.fillRect(x, b.hullW / 2 - 4, 2, 3); }
+  g.fillStyle = b.color;
+  g.fillRect(-b.hullL / 2 + 2, -b.hullW / 2 + 3, b.hullL - 4, b.hullW - 6);
+  g.strokeStyle = '#1c2416'; g.lineWidth = 0.7;
+  g.strokeRect(-b.hullL / 2 + 2, -b.hullW / 2 + 3, b.hullL - 4, b.hullW - 6);
+  // 装甲板装備は側面スカートで表現
+  if (inst.equip.armor) {
+    g.fillStyle = 'rgba(120,130,110,0.85)';
+    g.fillRect(-b.hullL / 2 + 3, -b.hullW / 2 - 2.2, b.hullL - 6, 2.2);
+    g.fillRect(-b.hullL / 2 + 3, b.hullW / 2, b.hullL - 6, 2.2);
+  }
+  // 砲身（主砲装備で太く）
+  g.fillStyle = '#222';
+  const bw = inst.equip.gun ? 5 : 3.6;
+  g.fillRect(4, -bw / 2, 14 + b.gunLen * 0.32, bw);
+  g.fillStyle = b.color;
+  if (b.turret) { g.beginPath(); g.arc(0, 0, 8.5, 0, 7); g.fill(); g.stroke(); }
+  else { g.fillRect(-9, -8, 17, 16); g.strokeRect(-9, -8, 17, 16); }
+  g.restore();
+  g.fillStyle = '#f0ead8'; g.font = 'bold 17px sans-serif'; g.textAlign = 'center';
+  g.fillText(TANKS[inst.base].name + ' 全体図（上面）', 220, 34);
+  g.textAlign = 'left';
+}
+function renderGarageDetail(uid) {
+  currentGarageUid = uid;
+  const inst = tankByUid(uid);
+  const b = TANKS[inst.base], st = tankStats(inst);
+  showScreen('garageDetail');
+  $('garageTitle').textContent = '🏠 ' + b.name + ' 専用ガレージ';
+  drawGarageTank(inst);
+  $('garageSpec').innerHTML =
+    raritySpan(inst.rarity) + ' ' + b.name + (inst.limitBreak ? ' 限界突破+' + inst.limitBreak : '') +
+    '　素性：' + b.trait + '<br>' +
+    '主砲 ' + b.gun + 'mm（' + b.gunLen + '口径）／前面装甲 ' + b.armorF + 'mm／側面 ' + b.armorS + 'mm／重量 ' + b.weight + 't<br>' +
+    '現在性能：火力' + Math.round(st.attack) + ' 装甲' + Math.round(st.armorF) + '/' + Math.round(st.armorS) +
+    ' 速度' + Math.round(st.speedKmh) + 'km/h HP' + st.hp + ' 装填' + st.reload.toFixed(1) + '秒<br>' +
+    '車長：' + PERSONALITIES[inst.personality].name + '・乗員Lv' + inst.crewLv + '（経験値 ' + inst.crewExp + '/' + inst.crewLv * 40 + '）' +
+    '・作戦：' + TACTICS[inst.tactic || 'free'].name;
+  let html = '';
+  for (const slot of ['gun','armor','engine']) {
+    const cur = inst.equip[slot] ? partByUid(inst.equip[slot]) : null;
+    const opts = S.parts.filter(p => p.slot === slot && !S.tanks.some(t => t.equip[slot] === p.uid));
+    html += '<div class="small" style="margin-top:6px">' + PARTS[slot].name + '（' + PARTS[slot].desc + '）：' +
+      (cur ? raritySpan(cur.rarity) + ' 装備中' : 'なし') +
+      ' <button data-unequip="' + slot + '">外す</button> ' +
+      opts.map(p => '<button data-equippart="' + slot + ':' + p.uid + '">' + raritySpan(p.rarity) + '装備</button>').join(' ') + '</div>';
+  }
+  // 乗員割り当て
+  const taken = assignedCrewUids(uid);
+  let crewHtml = '';
+  for (const role of Object.keys(CREW_ROLES)) {
+    const curUid = inst.crew ? inst.crew[role] : null;
+    const cur = curUid ? crewByUid(curUid) : null;
+    const curChar = cur ? CREW_ROSTER[cur.charId] : null;
+    let status;
+    if (cur) status = raritySpan(curChar.cls) + ' ' + curChar.name + (cur.limitBreak ? ' +' + cur.limitBreak : '') +
+      '（装填' + crewAbility(cur, 'load') + ' 操縦' + crewAbility(cur, 'drive') + ' 砲撃' + crewAbility(cur, 'gun') + '）';
+    else status = role === 'commander' ? '👧 戦車アバターが代理（車長がいると賢く動く）' : '👧 戦車アバターが代理';
+    if (role === 'commander' && cur) status += commanderWarn(inst);
+    const opts = S.crew.filter(c => hasJob(c, role) && !taken.has(c.uid) && c.uid !== curUid &&
+      !Object.values(inst.crew).includes(c.uid));
+    crewHtml += '<div class="small" style="margin-top:6px"><b>' + CREW_ROLES[role].name + '</b>：' + status +
+      (cur ? ' <button data-unassign="' + role + '">降ろす</button>' : '') + '<br>' +
+      (opts.length ? opts.map(c => '<button data-assign="' + role + ':' + c.uid + '">' +
+        raritySpan(crewClass(c)) + CREW_ROSTER[c.charId].name + 'を乗せる</button>').join(' ')
+        : '<span class="small">この職種の乗員がいません（スカウト／限界突破で職種を増やそう）</span>') + '</div>';
+  }
+  $('garageCrew').innerHTML = crewHtml;
+  document.querySelectorAll('[data-unassign]').forEach(btn => btn.onclick = () => {
+    inst.crew[btn.dataset.unassign] = null; saveGame(); renderGarageDetail(uid);
+  });
+  document.querySelectorAll('[data-assign]').forEach(btn => btn.onclick = () => {
+    const [role, cuid] = btn.dataset.assign.split(':');
+    inst.crew[role] = +cuid; saveGame(); renderGarageDetail(uid);
+  });
+  $('garageEquip').innerHTML = html;
+  document.querySelectorAll('[data-unequip]').forEach(btn => btn.onclick = () => { inst.equip[btn.dataset.unequip] = null; saveGame(); renderGarageDetail(uid); });
+  document.querySelectorAll('[data-equippart]').forEach(btn => btn.onclick = () => {
+    const [slot, pid] = btn.dataset.equippart.split(':');
+    inst.equip[slot] = +pid; saveGame(); renderGarageDetail(uid);
+  });
+}
+// ================= 操作・進行 =================
+let rafId = null, lastT = 0, battleSpeed = 1, battlePaused = false;
+function battleLoop(ts) {
+  if (!B || $('battle').style.display === 'none') return;
+  const dt = Math.min(0.05, (ts - lastT) / 1000 || 0.016);
+  lastT = ts;
+  if (!battlePaused) for (let i = 0; i < battleSpeed; i++) updateBattle(dt);
+  drawBattle();
+  if (!B.over) rafId = requestAnimationFrame(battleLoop);
+}
+function onBattleEnd(result) {
+  drawBattle();
+  const el = $('result');
+  el.style.display = 'block';
+  el.innerHTML = (result.win ? '🎉 勝利！' : '💥 敗北…') + '<br>獲得 ' + result.coins + '🪙' +
+    (result.expMsg.length ? '<br>' + result.expMsg.join('、') : '') +
+    '<br><button class="big" id="backHome" style="margin-top:8px">ホームへ戻る</button>';
+  $('backHome').onclick = () => { showScreen('home'); renderHome(); };
+}
+$('speedBtn').onclick = () => {
+  battleSpeed = battleSpeed >= 3 ? 1 : battleSpeed + 1;
+  $('speedBtn').textContent = '⏩ 速度×' + battleSpeed;
+};
+$('pauseBtn').onclick = () => {
+  battlePaused = !battlePaused;
+  $('pauseBtn').textContent = battlePaused ? '▶️ 再開' : '⏸️ 一時停止';
+};
+$('autoFormation').onclick = () => { autoFormation(); renderHome(); };
+$('toTraining').onclick = () => { showScreen('trainingScreen'); renderTraining(); };
+$('trainingBack').onclick = () => { showScreen('home'); renderHome(); };
+$('toFormation').onclick = () => { showScreen('formationScreen'); renderFormation(); };
+$('formationBack').onclick = () => { showScreen('home'); renderHome(); };
+$('toGarage').onclick = () => { showScreen('garageScreen'); renderGarageList(); };
+$('garageBack').onclick = () => { showScreen('home'); renderHome(); };
+$('garageDetailBack').onclick = () => { showScreen('garageScreen'); renderGarageList(); };
+$('retreatBtn').onclick = () => { if (B && !B.over) endBattle(false); };
+$('startBattle').onclick = () => {
+  showScreen('battle');
+  $('result').style.display = 'none';
+  battleSpeed = 1; battlePaused = false;
+  $('speedBtn').textContent = '⏩ 速度×1';
+  $('pauseBtn').textContent = '⏸️ 一時停止';
+  startBattle(S.stage);
+  drawBattle();
+  lastT = performance.now();
+  rafId = requestAnimationFrame(battleLoop);
+};
+function gachaResultHtml(results) {
+  return results.map(r => r.kind === 'tank'
+    ? raritySpan(r.rarity) + ' ' + TANKS[r.base].name + '（' + r.note + '）'
+    : r.kind === 'crew'
+    ? raritySpan(r.rarity) + ' ' + CREW_ROSTER[r.charId].name + '（' + r.note + '）'
+    : raritySpan(r.rarity) + ' ' + PARTS[r.slot].name + '（' + r.note + '）').join('<br>');
+}
+$('saveJson').onclick = () => {
+  const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'tank-game-save.json'; a.click();
+};
+$('loadJson').onclick = () => $('loadFile').click();
+$('loadFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const d = JSON.parse(reader.result);
+      if (d && Array.isArray(d.tanks) && Array.isArray(d.formation)) {
+        S = d;
+        if (!Array.isArray(S.parts)) S.parts = [];
+        if (!Array.isArray(S.crew)) S.crew = [];
+        for (const t of S.tanks) {
+          if (!t.tactic) t.tactic = 'free';
+          if (!t.crew) t.crew = { commander: null, driver: null, loader: null, gunner: null };
+        }
+        while (S.formation.length < 5) S.formation.push(null);
+        uidSeq = Math.max(0, ...S.tanks.map(t => t.uid), ...S.parts.map(p => p.uid || 0), ...S.crew.map(c => c.uid || 0)) + 1;
+        saveGame(); renderHome();
+      }
+    } catch (err) {}
+  };
+  reader.readAsText(f);
+});
+$('resetSave').onclick = () => {
+  if (confirm('最初からやり直しますか？')) { S = defaultState(); saveGame(); renderHome(); }
+};
+// ================= ガチャ演出 =================
+const RARITY_COLOR = { C:'#cfcfcf', B:'#9fd08a', A:'#7ab8e8', S:'#c99ae8', SS:'#f0b04a', SSS:'#ff7a6a' };
+let audioCtx = null;
+function beep(freq, dur, delay, type, vol) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audioCtx.currentTime + (delay || 0);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.12, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(t0); o.stop(t0 + dur);
+  } catch (e) {}
+}
+function gachaSound(rarity) {
+  const rank = RARITIES.indexOf(rarity);
+  const base = 440 + rank * 90;
+  beep(base, 0.35, 0, 'triangle', 0.14);
+  beep(base * 1.25, 0.35, 0.09, 'triangle', 0.14);
+  beep(base * 1.5, 0.5, 0.18, 'triangle', 0.16);
+  if (rank >= 3) { beep(base * 2, 0.6, 0.3, 'sine', 0.16); beep(base * 2.5, 0.7, 0.42, 'sine', 0.14); }
+  if (rank >= 5) [0, 0.12, 0.24, 0.36].forEach((d, i) => beep(880 * Math.pow(1.335, i), 0.5, 0.5 + d, 'square', 0.06));
+}
+function drawTankIcon(baseId) {
+  currentGachaBase = baseId; currentGachaCrew = null;
+  const c = $('gachaIcon'), g = c.getContext('2d');
+  const b = TANKS[baseId];
+  g.clearRect(0, 0, 400, 440);
+  const rec = loadTankImage(baseId);
+  if (rec.ok) {
+    const scale = Math.min(392 / rec.img.width, 432 / rec.img.height);
+    const dw = rec.img.width * scale, dh = rec.img.height * scale;
+    g.drawImage(rec.img, (400 - dw) / 2, (440 - dh) / 2, dw, dh);
+    return;
+  }
+  g.save(); g.translate(200, 220); g.scale(6, 6); g.rotate(-Math.PI / 2);
+  g.fillStyle = '#333';
+  g.fillRect(-b.hullL / 2, -b.hullW / 2, b.hullL, 5);
+  g.fillRect(-b.hullL / 2, b.hullW / 2 - 5, b.hullL, 5);
+  g.fillStyle = b.color;
+  g.fillRect(-b.hullL / 2 + 2, -b.hullW / 2 + 3, b.hullL - 4, b.hullW - 6);
+  g.fillStyle = '#2a2a2a';
+  g.fillRect(4, -1.8, 14 + b.gunLen * 0.32, 3.6);
+  g.fillStyle = b.color;
+  if (b.turret) { g.beginPath(); g.arc(0, 0, 8.5, 0, 7); g.fill(); g.strokeStyle = '#222'; g.stroke(); }
+  else g.fillRect(-9, -8, 17, 16);
+  g.restore();
+}
+function drawCrewIcon(charId) {
+  currentGachaCrew = charId; currentGachaBase = null;
+  const g = $('gachaIcon').getContext('2d'); g.clearRect(0, 0, 400, 440);
+  const rec = loadCrewImage(charId);
+  if (rec.ok) {
+    const s2 = Math.min(392 / rec.img.width, 432 / rec.img.height);
+    g.drawImage(rec.img, (400 - rec.img.width * s2) / 2, (440 - rec.img.height * s2) / 2, rec.img.width * s2, rec.img.height * s2);
+  } else { g.font = '180px sans-serif'; g.textAlign = 'center'; g.fillText('🧑‍✈️', 200, 290); }
+}
+function burstParticles(color, n) {
+  const stage = $('gachaStage');
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.background = color;
+    p.style.left = '156px'; p.style.top = '166px';
+    stage.appendChild(p);
+    const ang = Math.random() * Math.PI * 2, d = 90 + Math.random() * 90;
+    const anim = p.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: 'translate(' + Math.cos(ang) * d + 'px,' + Math.sin(ang) * d + 'px) scale(0.2)', opacity: 0 },
+    ], { duration: 700 + Math.random() * 500, easing: 'cubic-bezier(0.1,0.8,0.3,1)' });
+    anim.onfinish = () => p.remove();
+  }
+}
+let gachaWaitResolve = null, gachaSkipped = false;
+function gachaWait(ms) {
+  return new Promise(res => {
+    const timer = setTimeout(() => { gachaWaitResolve = null; res(); }, ms);
+    gachaWaitResolve = () => { clearTimeout(timer); gachaWaitResolve = null; res(); };
+  });
+}
+$('gachaOverlay').addEventListener('pointerdown', e => {
+  if (e.target.id === 'gachaSkip') return;
+  if (gachaWaitResolve) gachaWaitResolve();
+});
+$('gachaSkip').onclick = () => { gachaSkipped = true; if (gachaWaitResolve) gachaWaitResolve(); };
+async function playGacha(results) {
+  const ov = $('gachaOverlay');
+  ov.style.display = 'flex';
+  gachaSkipped = false;
+  $('gachaSkip').style.display = results.length > 1 ? 'block' : 'none';
+  for (let i = 0; i < results.length; i++) {
+    const r = results[i];
+    const rank = RARITIES.indexOf(r.rarity);
+    // 溜め：シルエットが揺れて、光がレア度色に昇格していく
+    $('gachaReveal').style.display = 'none';
+    $('gachaRays').style.display = 'none';
+    const cap = $('gachaCapsule');
+    cap.style.display = 'block';
+    cap.textContent = r.kind === 'tank' ? '🪖' : r.kind === 'crew' ? '🧑‍✈️' : { gun:'🎯', armor:'🛡️', engine:'⚙️' }[r.slot];
+    cap.classList.add('shaking');
+    $('gachaHint').textContent = (i + 1) + ' / ' + results.length;
+    const glow = $('gachaGlow');
+    glow.style.background = 'radial-gradient(circle, rgba(200,200,200,0.22) 0%, rgba(200,200,200,0) 65%)';
+    if (!gachaSkipped) {
+      for (let s = 0; s < 3; s++) { beep(200 + s * 60, 0.08, 0, 'square', 0.05); await gachaWait(240); if (gachaSkipped) break; }
+      if (rank >= 2 && !gachaSkipped) { // 昇格演出
+        const col = RARITY_COLOR[r.rarity];
+        glow.style.background = 'radial-gradient(circle, ' + col + '99 0%, rgba(0,0,0,0) 65%)';
+        beep(660, 0.2, 0, 'sine', 0.1);
+        await gachaWait(380);
+      }
+    }
+    // 開封
+    cap.classList.remove('shaking');
+    cap.style.display = 'none';
+    const col = RARITY_COLOR[r.rarity];
+    glow.style.background = 'radial-gradient(circle, ' + col + '80 0%, rgba(0,0,0,0) 65%)';
+    if (rank >= 4) $('gachaRays').style.display = 'block';
+    if (rank >= 3) { const st = $('gachaStage'); st.style.animation = 'stageShake 0.4s'; setTimeout(() => st.style.animation = '', 450); }
+    if (r.kind === 'tank') drawTankIcon(r.base);
+    else if (r.kind === 'crew') drawCrewIcon(r.charId);
+    else { currentGachaBase = null; currentGachaCrew = null; const g = $('gachaIcon').getContext('2d'); g.clearRect(0, 0, 400, 440);
+           g.font = '180px sans-serif'; g.textAlign = 'center';
+           g.fillText({ gun:'🎯', armor:'🛡️', engine:'⚙️' }[r.slot], 200, 290); }
+    const rarEl = $('gachaRarity');
+    rarEl.textContent = r.rarity;
+    rarEl.style.color = col;
+    $('gachaName').textContent = r.kind === 'tank' ? TANKS[r.base].name : r.kind === 'crew' ? CREW_ROSTER[r.charId].name : PARTS[r.slot].name;
+    $('gachaNote').textContent = r.note;
+    $('gachaReveal').style.display = 'flex';
+    burstParticles(col, 14 + rank * 10);
+    gachaSound(r.rarity);
+    $('gachaHint').textContent = i + 1 < results.length ? 'タップで次へ（' + (i + 1) + '/' + results.length + '）' : 'タップで閉じる';
+    await gachaWait(gachaSkipped ? 60 : 2600);
+  }
+  ov.style.display = 'none';
+}
+async function runGacha(n) {
+  const r = doGacha(n);
+  if (!r) { $('gachaResult').innerHTML = '💎が足りない…毎日のプレゼントを受け取ろう'; renderHome(); return; }
+  await playGacha(r);
+  $('gachaResult').innerHTML = gachaResultHtml(r);
+  renderHome();
+}
+async function runScout(n) {
+  const r = doScout(n);
+  if (!r) { $('scoutResult').innerHTML = '🪙が足りない…試合で稼ごう'; renderHome(); return; }
+  await playGacha(r);
+  $('scoutResult').innerHTML = gachaResultHtml(r);
+  renderHome();
+}
+$('gacha1').onclick = () => runGacha(1);
+$('gacha10').onclick = () => runGacha(10);
+$('scout1').onclick = () => runScout(1);
+$('scout10').onclick = () => runScout(10);
+document.querySelectorAll('[data-nav]').forEach(btn => btn.onclick = () => {
+  const nav = btn.dataset.nav;
+  if (nav === 'home') { showScreen('home'); renderHome(); window.scrollTo(0, 0); }
+  else if (nav === 'formation') { showScreen('formationScreen'); renderFormation(); }
+  else if (nav === 'garage') { showScreen('garageScreen'); renderGarageList(); }
+  else if (nav === 'training') { showScreen('trainingScreen'); renderTraining(); }
+  else if (nav === 'gacha') { showScreen('home'); renderHome(); $('gacha1').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+});
+loadGame();
+renderHome();
+{ // スタート画面
+  const hasProgress = S.tanks.length > 0 || S.crew.length > 0 || S.wins > 0 || S.losses > 0;
+  $('startInfo').textContent = hasProgress
+    ? '戦績 ' + S.wins + '勝' + S.losses + '敗／戦車' + S.tanks.length + '両／乗員' + S.crew.length + '人'
+    : 'はじめての方は「はじめから」へ。💎10個と🪙1000でガチャを回そう！';
+  $('startContinue').style.display = hasProgress ? '' : 'none';
+  const enter = () => { $('startScreen').style.display = 'none'; renderHome(); };
+  $('startContinue').onclick = enter;
+  $('startNew').onclick = () => {
+    if (hasProgress && !confirm('今のデータを消して最初から始めますか？')) return;
+    S = defaultState(); saveGame(); enter();
+  };
+  const giftBtn = $('startGift');
+  const refreshGift = () => {
+    giftBtn.disabled = !giftAvailable();
+    giftBtn.textContent = giftAvailable() ? '🎁 毎日のプレゼント（💎3個）' : '🎁 今日のプレゼント受取済み（💎' + S.gems + '個）';
+  };
+  refreshGift();
+  giftBtn.onclick = () => { if (claimDailyGift()) { refreshGift(); renderHome(); } };
+  $('startHow').onclick = () => {
+    const el = $('startHowText');
+    el.style.display = el.style.display === 'none' ? '' : 'none';
+  };
+  // タイトル動画 → スタート画面へ自然に切り替え（終了・タップ・読み込み失敗でフェードアウト）
+  const tvWrap = $('titleVideoWrap'), tv = $('titleVideo');
+  let tvDone = false;
+  const tvFinish = () => {
+    if (tvDone) return; tvDone = true;
+    preloadAllImages(); // 動画が終わる／スキップされたら画像の先読みを開始
+    tvWrap.style.opacity = '0';
+    setTimeout(() => { tvWrap.style.display = 'none'; }, 850);
+  };
+  tv.onended = tvFinish;
+  tv.onerror = tvFinish;
+  tvWrap.onclick = tvFinish;
+  const tvStart = () => { // 何度呼んでもよい。再生できたらそのまま、駄目なら次の機会に再試行
+    if (tvDone || !tv.paused) return;
+    const playPromise = tv.play && tv.play();
+    if (playPromise && playPromise.catch) playPromise.catch(() => {});
+  };
+  tv.muted = true;
+  tvStart();
+  tv.oncanplay = tvStart;
+  tv.onloadeddata = tvStart;
+  [300, 800, 1500, 3000].forEach(ms => setTimeout(tvStart, ms));
+  // 万一終わらなくても進める。ただし再生開始が遅れた場合は、終わりが切れないよう開始時点から数え直す
+  let tvSafety = setTimeout(tvFinish, 16000);
+  tv.onplaying = () => {
+    clearTimeout(tvSafety);
+    tvSafety = setTimeout(tvFinish, ((tv.duration && isFinite(tv.duration)) ? tv.duration : 12.5) * 1000 + 2000);
+  };
+  // 画像44枚の先読みは動画の冒頭と競合しないよう、冒頭を過ぎてから開始する
+  setTimeout(preloadAllImages, 4000);
+}
+let imagesPreloaded = false;
+function preloadAllImages() {
+  if (imagesPreloaded) return; imagesPreloaded = true;
+  for (const id of Object.keys(TANKS)) { loadTankImage(id); loadAvatarImage(id); loadAvatarSdImage(id);
+    for (const kind of ['happy','hurt','retreat']) loadGameImage('image/cutin/' + id + '-' + kind + '.png'); } // ガチャ初回開封でも本生成画像が出るよう先読み
+  for (const id of Object.keys(CREW_ROSTER)) loadCrewImage(id); // スカウト初回開封でも姿絵が出るよう先読み
+}
+// テスト用フック
+window.__tank = { get S() { return S; }, get B() { return B; }, TANKS, SCHOOLS, tankStats,
+  doGacha, doScout, claimDailyGift, giftAvailable, claimMission, missionClaimable, missionProgress, playGacha, startBattle, formationReady, formationBlockReason, commanderSmart, commanderOk, makeUnit, autoFormation, CREW_ROSTER, trainCrew, roleLevel, crewJobs, hasJob, crewClass, crewAbility, trainingsToNextClass, updateBattle, drawBattle, queueCutin, genCutinSerif, renderHome, renderTraining, renderFormation, renderGarageList, renderGarageDetail, TACTICS, aiDecide, terrainAt,
+  setAutoPlayer(v) { if (B) B.autoPlayer = v; } };
+</script>
+</body>
+</html>
